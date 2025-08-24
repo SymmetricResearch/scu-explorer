@@ -1,0 +1,12 @@
+# dependencies and caches
+node_modules/
+.pnpm-store/
+.vite/
+.cache/
+coverage/
+dist/
+build/
+# editors/OS
+.vscode/
+.DS_Store
+*.log
