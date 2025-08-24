@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCU Explorer - Interactive Standard Compute Unit Calculator</title>
+    <meta name="description" content="Interactive tool for exploring and understanding Standard Compute Unit (SCU) calculations for cloud computing workloads" />
+    
+    <!-- GitHub Pages SPA routing support -->
+    <script>
+      // Single Page Apps for GitHub Pages
+      // https://github.com/rafgraph/spa-github-pages
+      (function(l) {
+        if (l.search[1] === '/' ) {
+          var decoded = l.search.slice(1).split('&').map(function(s) { 
+            return s.replace(/~and~/g, '&')
+          }).join('?');
+          window.history.replaceState(null, null,
+              l.pathname.slice(0, -1) + decoded + l.hash
+          );
+        }
+      }(window.location))
+    </script>
+    
+    <style>
+      /* Loading screen styles */
+      #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: white;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        z-index: 9999;
+      }
+      
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+        margin-bottom: 1rem;
+      }
+      
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/index-B2a31Y63.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-mui-lImXoRnp.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-charts-BajC1VLW.js">
+    <link rel="modulepreload" crossorigin href="/assets/redux-vendor-BF2HHLgC.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-BSKEwPz3.css">
+  </head>
+  <body>
+    <div id="loading">
+      <div class="spinner"></div>
+      <h2>Loading SCU Explorer...</h2>
+      <p>Initializing calculator components</p>
+    </div>
+    
+    <div id="root"></div>
+    
+    <script>
+      // Hide loading screen once React app loads
+      document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+          const loading = document.getElementById('loading');
+          if (loading) {
+            loading.style.opacity = '0';
+            loading.style.transition = 'opacity 0.5s ease';
+            setTimeout(() => loading.remove(), 500);
+          }
+        }, 1000);
+      });
+    </script>
+    
+    <!-- Runtime config - read first, fallback to VITE env var -->
+    <script>window.__SCU_CONFIG__ = { API_BASE_URL: window.location.origin };</script>
+    
+  </body>
+</html>
