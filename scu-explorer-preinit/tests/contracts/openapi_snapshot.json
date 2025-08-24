@@ -1,0 +1,840 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "SCU Explorer API",
+        "description": "Standard Compute Unit calculation and exploration API - v0.9.6-t1-demo",
+        "version": "v0.9.6-t1-demo"
+    },
+    "paths": {
+        "/health": {
+            "get": {
+                "summary": "Health",
+                "description": "Health endpoint contract as specified in T1 work order:\nReturns: {\"ok\": true, \"service\": \"scu-api\", \"version\": \"v0.9.6-t1-demo\", \n         \"flags\": {...}, \"freshness\": {\"price_index_minutes\": 5}, \"commit\": \"ec910ce1\"}",
+                "operationId": "health_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/metrics": {
+            "get": {
+                "summary": "Get Metrics",
+                "description": "Prometheus metrics endpoint",
+                "operationId": "get_metrics_metrics_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v0.9/effective_scu": {
+            "post": {
+                "summary": "Calculate Effective Scu",
+                "description": "Calculate effective SCU value",
+                "operationId": "calculate_effective_scu_v0_9_effective_scu_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SCURequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SCUResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v0.9/scu_breakdown": {
+            "post": {
+                "summary": "Scu Breakdown",
+                "description": "Detailed SCU breakdown with fullResponse field",
+                "operationId": "scu_breakdown_v0_9_scu_breakdown_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SCURequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SCUResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/sf_curve_params": {
+            "post": {
+                "summary": "Sf Curve Parameters",
+                "description": "Scaling factor curve parameters with validation",
+                "operationId": "sf_curve_parameters_v1_sf_curve_params_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SFCurveRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SFCurveResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/wem_coefficients": {
+            "get": {
+                "summary": "Get Wem Coefficients",
+                "description": "Get WEM coefficients for domain with validation",
+                "operationId": "get_wem_coefficients_v1_wem_coefficients_get",
+                "parameters": [
+                    {
+                        "name": "domain",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "general",
+                            "title": "Domain"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WEMResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/flags": {
+            "get": {
+                "summary": "Get Flags",
+                "description": "Get current feature flags (read-only)",
+                "operationId": "get_flags_v1_flags_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/price-index": {
+            "get": {
+                "summary": "Get Price Index",
+                "description": "Price index endpoint with CI mode stubs",
+                "operationId": "get_price_index_v1_price_index_get",
+                "parameters": [
+                    {
+                        "name": "domain",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "general",
+                            "title": "Domain"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/scu_coeff_version": {
+            "get": {
+                "summary": "Get Scu Coeff Version",
+                "description": "Get SCU coefficient version information",
+                "operationId": "get_scu_coeff_version_v1_scu_coeff_version_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SCUCoeffVersionResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/scu_model_hash": {
+            "get": {
+                "summary": "Get Scu Model Hash",
+                "description": "Get SCU model hash and algorithm information",
+                "operationId": "get_scu_model_hash_v1_scu_model_hash_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SCUModelHashResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/telemetry/run": {
+            "post": {
+                "summary": "Submit Telemetry Run",
+                "description": "Submit telemetry data for a completed run (CI_MODE stub)",
+                "operationId": "submit_telemetry_run_v1_telemetry_run_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TelemetryRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TelemetryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/recommendation": {
+            "post": {
+                "summary": "Get Scu Recommendation",
+                "description": "Get hardware recommendations with SCU ranking",
+                "operationId": "get_scu_recommendation_v1_recommendation_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecommendationRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecommendationResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "HealthResponse": {
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "title": "Ok"
+                    },
+                    "service": {
+                        "type": "string",
+                        "title": "Service"
+                    },
+                    "version": {
+                        "type": "string",
+                        "title": "Version"
+                    },
+                    "commit": {
+                        "type": "string",
+                        "title": "Commit"
+                    },
+                    "flags": {
+                        "additionalProperties": {
+                            "type": "boolean"
+                        },
+                        "type": "object",
+                        "title": "Flags"
+                    },
+                    "freshness": {
+                        "additionalProperties": {
+                            "type": "integer"
+                        },
+                        "type": "object",
+                        "title": "Freshness"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "ok",
+                    "service",
+                    "version",
+                    "commit",
+                    "flags",
+                    "freshness"
+                ],
+                "title": "HealthResponse"
+            },
+            "RecommendationRequest": {
+                "properties": {
+                    "vcpu": {
+                        "type": "integer",
+                        "title": "Vcpu"
+                    },
+                    "memory": {
+                        "type": "integer",
+                        "title": "Memory"
+                    },
+                    "workload_type": {
+                        "type": "string",
+                        "title": "Workload Type"
+                    },
+                    "budget": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Budget"
+                    },
+                    "region": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Region",
+                        "default": "us-east-1"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "vcpu",
+                    "memory",
+                    "workload_type"
+                ],
+                "title": "RecommendationRequest"
+            },
+            "RecommendationResponse": {
+                "properties": {
+                    "candidates": {
+                        "items": {},
+                        "type": "array",
+                        "title": "Candidates"
+                    },
+                    "scu_ranking_enabled": {
+                        "type": "boolean",
+                        "title": "Scu Ranking Enabled"
+                    },
+                    "total_candidates": {
+                        "type": "integer",
+                        "title": "Total Candidates"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "candidates",
+                    "scu_ranking_enabled",
+                    "total_candidates"
+                ],
+                "title": "RecommendationResponse"
+            },
+            "SCUCoeffVersionResponse": {
+                "properties": {
+                    "version": {
+                        "type": "string",
+                        "title": "Version"
+                    },
+                    "sha": {
+                        "type": "string",
+                        "title": "Sha"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "title": "Timestamp"
+                    },
+                    "domains": {
+                        "items": {},
+                        "type": "array",
+                        "title": "Domains"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "version",
+                    "sha",
+                    "timestamp",
+                    "domains"
+                ],
+                "title": "SCUCoeffVersionResponse"
+            },
+            "SCUModelHashResponse": {
+                "properties": {
+                    "model_hash": {
+                        "type": "string",
+                        "title": "Model Hash"
+                    },
+                    "algorithm": {
+                        "type": "string",
+                        "title": "Algorithm"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "title": "Timestamp"
+                    },
+                    "components": {
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "type": "object",
+                        "title": "Components"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "model_hash",
+                    "algorithm",
+                    "timestamp",
+                    "components"
+                ],
+                "title": "SCUModelHashResponse"
+            },
+            "SCURequest": {
+                "properties": {
+                    "vcpu": {
+                        "type": "integer",
+                        "title": "Vcpu"
+                    },
+                    "memory": {
+                        "type": "integer",
+                        "title": "Memory"
+                    },
+                    "workload_type": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Workload Type",
+                        "default": "general"
+                    },
+                    "domain": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Domain",
+                        "default": "general"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "vcpu",
+                    "memory"
+                ],
+                "title": "SCURequest"
+            },
+            "SCUResponse": {
+                "properties": {
+                    "effective_scu": {
+                        "type": "number",
+                        "title": "Effective Scu"
+                    },
+                    "fullResponse": {
+                        "anyOf": [
+                            {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Fullresponse"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "effective_scu"
+                ],
+                "title": "SCUResponse"
+            },
+            "SFCurveRequest": {
+                "properties": {
+                    "workload_type": {
+                        "type": "string",
+                        "title": "Workload Type"
+                    },
+                    "topology": {
+                        "type": "string",
+                        "title": "Topology",
+                        "default": "fat-tree"
+                    },
+                    "nodes": {
+                        "type": "integer",
+                        "title": "Nodes",
+                        "default": 1
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "workload_type"
+                ],
+                "title": "SFCurveRequest"
+            },
+            "SFCurveResponse": {
+                "properties": {
+                    "k": {
+                        "type": "number",
+                        "title": "K"
+                    },
+                    "C": {
+                        "type": "number",
+                        "title": "C"
+                    },
+                    "baseline": {
+                        "type": "number",
+                        "title": "Baseline"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "k",
+                    "C",
+                    "baseline"
+                ],
+                "title": "SFCurveResponse"
+            },
+            "TelemetryRequest": {
+                "properties": {
+                    "intent": {
+                        "type": "string",
+                        "title": "Intent"
+                    },
+                    "chosen_config": {
+                        "additionalProperties": true,
+                        "type": "object",
+                        "title": "Chosen Config"
+                    },
+                    "predicted_scu": {
+                        "type": "number",
+                        "title": "Predicted Scu"
+                    },
+                    "observed_runtime": {
+                        "type": "number",
+                        "title": "Observed Runtime"
+                    },
+                    "observed_tokens": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Observed Tokens"
+                    },
+                    "observed_images": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Observed Images"
+                    },
+                    "observed_samples": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Observed Samples"
+                    },
+                    "success_flag": {
+                        "type": "boolean",
+                        "title": "Success Flag"
+                    },
+                    "run_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Run Id"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "intent",
+                    "chosen_config",
+                    "predicted_scu",
+                    "observed_runtime",
+                    "success_flag"
+                ],
+                "title": "TelemetryRequest"
+            },
+            "TelemetryResponse": {
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "title": "Status"
+                    },
+                    "run_id": {
+                        "type": "string",
+                        "title": "Run Id"
+                    },
+                    "message": {
+                        "type": "string",
+                        "title": "Message"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "status",
+                    "run_id",
+                    "message"
+                ],
+                "title": "TelemetryResponse"
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            },
+            "WEMResponse": {
+                "properties": {
+                    "coefficients": {
+                        "additionalProperties": {
+                            "type": "number"
+                        },
+                        "type": "object",
+                        "title": "Coefficients"
+                    },
+                    "domain": {
+                        "type": "string",
+                        "title": "Domain"
+                    },
+                    "version": {
+                        "type": "string",
+                        "title": "Version"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "coefficients",
+                    "domain",
+                    "version"
+                ],
+                "title": "WEMResponse"
+            }
+        }
+    }
+}

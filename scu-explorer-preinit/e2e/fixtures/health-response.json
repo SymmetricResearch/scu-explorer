@@ -1,0 +1,16 @@
+{
+  "status": "healthy",
+  "timestamp": "2025-08-11T10:30:00Z",
+  "version": "v1.0",
+  "services": {
+    "api": "healthy",
+    "database": "healthy",
+    "cache": "healthy"
+  },
+  "checks": {
+    "database_connection": true,
+    "cache_connection": true,
+    "disk_space": true,
+    "memory_usage": true
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "description": "Feature flags configuration for SCU Explorer v0.9.6-t1-demo",
+  "flags": {
+    "TELEMETRY_ENABLED": {
+      "enabled": true,
+      "description": "Enable telemetry data collection and analytics"
+    },
+    "SCU_RANKING_V1": {
+      "enabled": true,
+      "description": "Enable SCU ranking v1 features including provenance tracking"
+    },
+    "CALIBRATION_MONITOR": {
+      "enabled": true,
+      "description": "Enable calibration monitoring and coefficient updates"
+    },
+    "ERROR_BREADCRUMBS": {
+      "enabled": true,
+      "description": "Enable error breadcrumbs for debugging"
+    },
+    "INTENT_CLASSIFIER": {
+      "enabled": true,
+      "description": "Enable intent classification input component"
+    },
+    "ADVANCED_ANALYTICS": {
+      "enabled": false,
+      "description": "Enable advanced analytics features"
+    },
+    "EXECUTION_FEEDBACK": {
+      "enabled": false,
+      "description": "Enable execution feedback tab for performance monitoring"
+    },
+    "CALIBRATION_TAB": {
+      "enabled": false,
+      "description": "Enable dedicated calibration tab for coefficient management"
+    },
+    "PROVENANCE_TAB": {
+      "enabled": false,
+      "description": "Enable dedicated provenance tab for data lineage tracking"
+    },
+    "PRICE_INDEX_TAB": {
+      "enabled": false,
+      "description": "Enable dedicated price index tab for market data analysis"
+    }
+  },
+  "environments": {
+    "development": {
+      "EXECUTION_FEEDBACK": false,
+      "CALIBRATION_TAB": false,
+      "PROVENANCE_TAB": false,
+      "PRICE_INDEX_TAB": false
+    },
+    "staging": {
+      "EXECUTION_FEEDBACK": true,
+      "CALIBRATION_TAB": true,
+      "PROVENANCE_TAB": false,
+      "PRICE_INDEX_TAB": false
+    },
+    "production": {
+      "EXECUTION_FEEDBACK": false,
+      "CALIBRATION_TAB": false,
+      "PROVENANCE_TAB": false,
+      "PRICE_INDEX_TAB": false
+    }
+  }
+}

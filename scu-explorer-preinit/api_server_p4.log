@@ -1,0 +1,26 @@
+/home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_fields.py:149: UserWarning: Field "model_name" has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_fields.py:149: UserWarning: Field "model_load_time_ms" has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_fields.py:149: UserWarning: Field "model_status" has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/carlanthony/Documents/GitHub/scu-research/scu-explorer/api_server.py", line 1869, in <module>
+    async def search_lineage_records(
+  File "/home/carlanthony/.local/lib/python3.10/site-packages/fastapi/routing.py", line 994, in decorator
+    self.add_api_route(
+  File "/home/carlanthony/.local/lib/python3.10/site-packages/fastapi/routing.py", line 933, in add_api_route
+    route = route_class(
+  File "/home/carlanthony/.local/lib/python3.10/site-packages/fastapi/routing.py", line 554, in __init__
+    self.dependant = get_dependant(path=self.path_format, call=self.endpoint)
+  File "/home/carlanthony/.local/lib/python3.10/site-packages/fastapi/dependencies/utils.py", line 313, in get_dependant
+    add_param_to_fields(field=param_details.field, dependant=dependant)
+  File "/home/carlanthony/.local/lib/python3.10/site-packages/fastapi/dependencies/utils.py", line 524, in add_param_to_fields
+    assert field_info_in == params.ParamTypes.cookie, (
+AssertionError: non-body parameters must be in path, query, header or cookie: limit

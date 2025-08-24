@@ -1,0 +1,74 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "SCU Explorer API",
+    "version": "1.0.0",
+    "description": "Service Compute Unit calculation and analysis API"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Local development server"
+    }
+  ],
+  "paths": {
+    "/v0.9/effective_scu": {
+      "post": {
+        "summary": "Calculate effective SCU",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "vcpu": {"type": "number"},
+                  "memory": {"type": "number"},
+                  "workloadType": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SCU calculation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "effective_scu": {"type": "number"},
+                    "base_scu": {"type": "number"},
+                    "scaling_factor": {"type": "number"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/flags": {
+      "get": {
+        "summary": "Get feature flags",
+        "responses": {
+          "200": {
+            "description": "Current feature flag settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "SCU_RANKING_V1": {"type": "boolean"},
+                    "CALIBRATION_MONITOR": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

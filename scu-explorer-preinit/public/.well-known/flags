@@ -1,0 +1,7 @@
+{
+  "SCU_RANKING_V1": true,
+  "CALIBRATION_MONITOR": true,
+  "TELEMETRY_ENABLED": true,
+  "ERROR_BREADCRUMBS": true,
+  "INTENT_CLASSIFIER": false
+}

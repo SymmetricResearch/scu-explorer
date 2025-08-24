@@ -1,0 +1,27 @@
+2025-07-28 17:26:46,418 - __main__ - INFO - Starting Effective SCU API server on port 3002
+INFO:     Started server process [3286716]
+INFO:     Waiting for application startup.
+2025-07-28 17:26:46,443 - api_server - INFO - Starting Effective SCU API service...
+2025-07-28 17:26:46,448 - api_server - WARNING - Redis connection failed: Error Multiple exceptions: [Errno 111] Connect call failed ('127.0.0.1', 6379), [Errno 99] Cannot assign requested address connecting to localhost:6379.. Running without cache.
+2025-07-28 17:26:46,453 - api_server - INFO - Model config loaded: /home/carlanthony/Documents/GitHub/scu-research/models/wem_sf_alpha.yaml
+2025-07-28 17:26:46,453 - api_server - INFO - Available models: ['sf_alpha', 'wem_alpha']
+2025-07-28 17:26:46,453 - api_server - INFO - API service startup complete
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:3002 (Press CTRL+C to quit)
+2025-07-28 19:17:02,972 - aws_pricing_service - INFO - AWS Pricing client initialized successfully
+2025-07-28 19:17:02,974 - aws_pricing_service - WARNING - AWS Pricing API error for m5.xlarge in us-east-1: Unable to locate credentials
+2025-07-28 19:17:02,974 - aws_pricing_service - WARNING - Using fallback price for m5.xlarge in us-east-1: $0.1920/hour
+2025-07-28 19:17:02,974 - api_server - WARNING - SLA violation: Response time 2104.16ms > 2000ms
+INFO:     127.0.0.1:59688 - "POST /v0.9/effective-scu HTTP/1.1" 200 OK
+2025-07-28 20:20:43,995 - aws_pricing_service - WARNING - AWS Pricing API error for m5.xlarge in us-east-1: Unable to locate credentials
+2025-07-28 20:20:43,996 - aws_pricing_service - WARNING - Using fallback price for m5.xlarge in us-east-1: $0.1920/hour
+INFO:     127.0.0.1:33036 - "POST /v0.9/effective-scu HTTP/1.1" 200 OK
+2025-07-28 20:25:38,907 - aws_pricing_service - WARNING - AWS Pricing API error for c5.4xlarge in us-east-1: Unable to locate credentials
+2025-07-28 20:25:38,907 - aws_pricing_service - WARNING - Using fallback price for c5.4xlarge in us-east-1: $0.6800/hour
+INFO:     127.0.0.1:45594 - "POST /v0.9/effective-scu HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2025-07-29 11:35:28,747 - api_server - INFO - Shutting down API service...
+2025-07-29 11:35:28,747 - api_server - INFO - API service shutdown complete
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3286716]

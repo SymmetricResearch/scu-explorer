@@ -1,0 +1,88 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-7.4.3, pluggy-1.6.0 -- /bin/python3
+cachedir: .pytest_cache
+hypothesis profile 'default'
+benchmark: 5.1.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/carlanthony/Documents/GitHub/scu-research
+configfile: pytest.ini
+plugins: hypothesis-6.135.26, langsmith-0.3.19, cov-6.1.1, mock-3.12.0, asyncio-0.21.1, anyio-4.9.0, xdist-3.6.1, freezegun-0.4.2, benchmark-5.1.0, base-url-2.1.0, hydra-core-1.3.2, dash-3.0.0, playwright-0.7.0
+asyncio: mode=strict
+collecting ... collected 29 items
+
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_never_zero_for_valid_inputs[1-1-general-0] PASSED [  3%]
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_never_zero_for_valid_inputs[2-4-general-0] PASSED [  6%]
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_never_zero_for_valid_inputs[4-16-general-0] PASSED [ 10%]
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_never_zero_for_valid_inputs[8-32-general-0] PASSED [ 13%]
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_never_zero_for_valid_inputs[16-64-general-0] PASSED [ 17%]
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_never_zero_for_valid_inputs[4-16-ai.training-1] PASSED [ 20%]
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_never_zero_for_valid_inputs[8-32-hpc-0] PASSED [ 24%]
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_never_zero_for_valid_inputs[4-8-web-0] PASSED [ 27%]
+tests/golden/test_effective_scu.py::TestGuard1SCUNeverZero::test_scu_scaling_consistency PASSED [ 31%]
+tests/golden/test_effective_scu.py::TestGuard2WEMAndSFBounds::test_wem_coefficients_bounds PASSED [ 34%]
+tests/golden/test_effective_scu.py::TestGuard2WEMAndSFBounds::test_sf_curve_params_bounds PASSED [ 37%]
+tests/golden/test_effective_scu.py::TestGuard2WEMAndSFBounds::test_calculated_wem_sf_bounds_in_scu_result[4-16-general] PASSED [ 41%]
+tests/golden/test_effective_scu.py::TestGuard2WEMAndSFBounds::test_calculated_wem_sf_bounds_in_scu_result[8-32-ai.training] PASSED [ 44%]
+tests/golden/test_effective_scu.py::TestGuard2WEMAndSFBounds::test_calculated_wem_sf_bounds_in_scu_result[16-64-hpc] PASSED [ 48%]
+tests/golden/test_effective_scu.py::TestGuard2WEMAndSFBounds::test_calculated_wem_sf_bounds_in_scu_result[2-8-web] PASSED [ 51%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[1-2-general-0] PASSED [ 55%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[2-4-general-0] PASSED [ 58%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[4-16-general-0] PASSED [ 62%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[8-32-general-0] PASSED [ 65%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[4-16-ai.training-1] PASSED [ 68%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[8-32-ai.training-2] PASSED [ 72%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[16-64-hpc-0] PASSED [ 75%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[32-128-hpc-0] PASSED [ 79%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[2-8-web-0] PASSED [ 82%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_scu_mathematical_consistency[4-16-web-0] PASSED [ 86%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_component_contribution_analysis PASSED [ 89%]
+tests/golden/test_effective_scu.py::TestGuard3MathematicalConsistency::test_workload_type_consistency PASSED [ 93%]
+tests/golden/test_effective_scu.py::TestGoldenRegressionSuite::test_known_configurations_golden_values PASSED [ 96%]
+tests/golden/test_effective_scu.py::TestGoldenRegressionSuite::test_boundary_conditions PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../../.local/lib/python3.10/site-packages/pydantic/fields.py:1093: 34 warnings
+  /home/carlanthony/.local/lib/python3.10/site-packages/pydantic/fields.py:1093: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` is deprecated and will be removed. Use `json_schema_extra` instead. (Extra keys: 'example'). Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    warn(
+
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+  /home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+  /home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298: PydanticDeprecatedSince20: `json_encoders` is deprecated. See https://docs.pydantic.dev/2.11/concepts/serialization/#custom-serializers for alternatives. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    warnings.warn(
+
+../../../../.local/lib/python3.10/site-packages/aioredis/connection.py:68
+  /home/carlanthony/.local/lib/python3.10/site-packages/aioredis/connection.py:68: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    hiredis_version = StrictVersion(hiredis.__version__)
+
+../../../../.local/lib/python3.10/site-packages/aioredis/connection.py:69
+  /home/carlanthony/.local/lib/python3.10/site-packages/aioredis/connection.py:69: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if hiredis_version < StrictVersion("1.0.0"):
+
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:373
+  /home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:373: UserWarning: Valid config keys have changed in V2:
+  * 'schema_extra' has been renamed to 'json_schema_extra'
+    warnings.warn(message, UserWarning)
+
+../../../../.local/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  /home/carlanthony/.local/lib/python3.10/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: env
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+../../../../.local/lib/python3.10/site-packages/pytest_freezegun.py:17: 58 warnings
+  /home/carlanthony/.local/lib/python3.10/site-packages/pytest_freezegun.py:17: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(pytest.__version__) < LooseVersion('3.6.0'):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/carlanthony/Documents/GitHub/scu-research/scu-explorer/test_results/golden_tests.xml -
+======================= 29 passed, 107 warnings in 0.34s =======================

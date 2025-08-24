@@ -1,0 +1,36 @@
+npm warn exec The following package was not found and will be installed: cypress@14.5.4
+It looks like this is your first time using Cypress: 14.5.4
+
+[STARTED] Task without title.
+[TITLE]  Verified Cypress!       /home/carlanthony/.cache/Cypress/14.5.4/Cypress
+[SUCCESS]  Verified Cypress!       /home/carlanthony/.cache/Cypress/14.5.4/Cypress
+
+Opening Cypress...
+[782876:0808/145515.394682:ERROR:node_bindings.cc(379)] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+
+DevTools listening on ws://127.0.0.1:41713/devtools/browser/fc51ca64-8e1e-433c-8ae0-23b026446480
+[783032:0808/145515.866180:WARNING:vaapi_wrapper.cc(1534)] Skipping nVidia device named: nvidia-drm
+[783032:0808/145515.866296:WARNING:vaapi_wrapper.cc(1534)] Skipping nVidia device named: nvidia-drm
+[783032:0808/145515.888482:WARNING:sandbox_linux.cc(430)] InitializeSandbox() called with multiple threads in process gpu-process.
+[783032:0808/145515.889121:WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+(node:783076) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("file%3A///home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/esm/transpile-only.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:783076) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:783076) Warning: Failed to load the ES module: /home/carlanthony/Documents/GitHub/scu-research/scu-explorer/cypress.config.ts. Make sure to set "type": "module" in the nearest package.json file or use the .mjs extension.
+Your configFile is invalid: /home/carlanthony/Documents/GitHub/scu-research/scu-explorer/cypress.config.ts
+
+It threw an error when required, check the stack trace below:
+
+Error: Cannot find package 'cypress' imported from /home/carlanthony/Documents/GitHub/scu-research/scu-explorer/cypress.config.ts
+    at packageResolve (/home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/dist-raw/node-internal-modules-esm-resolve.js:757:9)
+    at moduleResolve (/home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/dist-raw/node-internal-modules-esm-resolve.js:798:18)
+    at Object.defaultResolve (/home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/dist-raw/node-internal-modules-esm-resolve.js:912:11)
+    at /home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/dist/esm.js:107:71
+    at entrypointFallback (/home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/dist/esm.js:65:42)
+    at /home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/dist/esm.js:107:20
+    at addShortCircuitFlag (/home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/dist/esm.js:219:23)
+    at resolve (/home/carlanthony/.cache/Cypress/14.5.4/Cypress/resources/app/node_modules/ts-node/dist/esm.js:92:16)
+    at nextResolve (node:internal/modules/esm/hooks:748:28)
+    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)

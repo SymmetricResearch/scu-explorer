@@ -1,0 +1,17 @@
+🔍 Generating OpenAPI snapshot for SCU Explorer v0.9.6-t1-demo
+⚡ Checking API server availability at http://localhost:8005...
+[0;32m✅ API server is responsive[0m
+📥 Fetching OpenAPI schema from http://localhost:8005/openapi.json...
+🔐 Generating SHA-256 hash for schema verification...
+[0;32m✅ OpenAPI snapshot generated successfully[0m
+📄 Snapshot file: tests/contracts/openapi_snapshot.json
+🔐 Hash file: tests/contracts/openapi-hash.txt
+📊 Schema hash: 60898d001266e5a356338196c4b2634bcf368aee06c26008e8b0dfaa8004a5a3
+🔍 Validating required endpoints are present...
+[0;32m✅ All required endpoints are present[0m
+📊 Schema statistics:
+   - OpenAPI version: 
+   - Total endpoints: 12
+   - Schema components: 22
+[0;32m🎯 OpenAPI snapshot generation complete![0m
+   Use this snapshot for contract testing and schema regression detection.

@@ -1,0 +1,3 @@
+"""
+SCU Calculator Core Package
+"""

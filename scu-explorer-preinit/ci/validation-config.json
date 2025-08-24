@@ -1,0 +1,257 @@
+{
+  "version": "1.0.0",
+  "description": "Comprehensive validation configuration for SCU Explorer CI pipeline",
+  
+  "performance": {
+    "max_response_time_ms": 2000,
+    "max_bundle_size_kb": 300,
+    "health_timeout_ms": 5000,
+    "p95_target_ms": 1500,
+    "load_test": {
+      "concurrent_users": 10,
+      "test_duration_seconds": 30,
+      "ramp_up_seconds": 10
+    }
+  },
+  
+  "api": {
+    "base_url": "http://localhost:8000",
+    "timeout_seconds": 15,
+    "retry_attempts": 3,
+    "endpoints": {
+      "/health": {
+        "required_fields": ["ok", "db", "flags", "build_sha", "coeff_sha", "dataset_sha", "price_freshness"],
+        "max_time_ms": 1000,
+        "expected_status": 200,
+        "validation_rules": {
+          "ok": "boolean:true",
+          "db": "string:ready",
+          "flags": "object"
+        }
+      },
+      "/v1/calculate-scu": {
+        "method": "POST",
+        "required_response_fields": ["fullResponse", "base_scu", "wem", "sf"],
+        "max_time_ms": 2000,
+        "expected_status": 200,
+        "test_payload": {
+          "vcpu": 4,
+          "memory": 16,
+          "runtime_hours": 1,
+          "domain": "general"
+        },
+        "validation_rules": {
+          "base_scu": "number:>0",
+          "wem": "number:>0:<=1",
+          "sf": "number:>0",
+          "fullResponse": "object"
+        }
+      },
+      "/v1/sf_curve_params": {
+        "method": "GET", 
+        "query_params": {"domain": "general"},
+        "zod_schema_compatible": true,
+        "max_time_ms": 1500,
+        "expected_status": 200,
+        "required_fields": ["k", "C", "baseline"],
+        "validation_rules": {
+          "k": "number",
+          "C": "number", 
+          "baseline": "number"
+        }
+      },
+      "/v1/wem_coefficients": {
+        "method": "GET",
+        "query_params": {"domain": "general"},
+        "max_time_ms": 1000,
+        "expected_status": 200,
+        "validation_rules": {
+          "wem_total": "number:>0:<=1"
+        }
+      },
+      "/openapi.json": {
+        "method": "GET",
+        "max_time_ms": 2000,
+        "expected_status": 200,
+        "required_fields": ["openapi", "info", "paths"],
+        "validation_rules": {
+          "openapi": "string",
+          "info.title": "string",
+          "paths": "object"
+        }
+      },
+      "/metrics": {
+        "method": "GET",
+        "max_time_ms": 1000,
+        "expected_status": 200,
+        "content_type": "text/plain"
+      }
+    }
+  },
+  
+  "frontend": {
+    "dist_path": "dist",
+    "required_assets": [
+      "index.html",
+      "assets/*.js",
+      "assets/*.css",
+      "favicon.svg"
+    ],
+    "max_bundle_size_kb": 300,
+    "html_validation": {
+      "required_elements": [
+        "div#root",
+        "title",
+        "meta[name='viewport']",
+        "script[type='module']",
+        "link[rel='stylesheet']"
+      ],
+      "required_attributes": {
+        "html": ["lang"],
+        "meta[name='viewport']": ["content"]
+      }
+    },
+    "asset_validation": {
+      "javascript": {
+        "max_files": 5,
+        "required_patterns": ["index-*.js"],
+        "forbidden_patterns": ["*test*", "*spec*"]
+      },
+      "css": {
+        "max_files": 3,
+        "required_patterns": ["index-*.css"],
+        "compression": "gzip"
+      }
+    }
+  },
+  
+  "security": {
+    "required_headers": [
+      "Content-Type",
+      "Access-Control-Allow-Origin"
+    ],
+    "forbidden_headers": [
+      "Server",
+      "X-Powered-By"
+    ],
+    "cors_origins": [
+      "http://localhost:3000",
+      "http://localhost:5173",
+      "http://localhost:8081"
+    ],
+    "content_security_policy": {
+      "enforce": false,
+      "report_only": true
+    },
+    "vulnerability_scan": {
+      "npm_audit": true,
+      "python_safety": true,
+      "severity_threshold": "high"
+    }
+  },
+  
+  "compatibility_matrix": {
+    "domains": ["general", "ml-training", "hpc", "web-service"],
+    "providers": ["aws", "azure", "gcp"],
+    "instance_types": ["compute", "memory", "gpu"],
+    "test_scenarios": [
+      {
+        "name": "basic_calculation",
+        "payload": {"vcpu": 2, "memory": 8, "runtime_hours": 1},
+        "expected_result_pattern": "base_scu > 0"
+      },
+      {
+        "name": "gpu_calculation", 
+        "payload": {"vcpu": 8, "memory": 32, "gpu_count": 1, "gpu_type": "V100", "runtime_hours": 2},
+        "expected_result_pattern": "base_scu > 10"
+      },
+      {
+        "name": "large_memory",
+        "payload": {"vcpu": 16, "memory": 128, "runtime_hours": 0.5},
+        "expected_result_pattern": "wem > 0.8"
+      }
+    ]
+  },
+  
+  "database": {
+    "type": "sqlite",
+    "connection_string": "sqlite:///./local.db",
+    "health_check_query": "SELECT 1",
+    "migration_check": true,
+    "table_validation": [
+      "scu_calculation_log",
+      "health_check_log", 
+      "metrics_snapshot",
+      "feature_flag_log"
+    ]
+  },
+  
+  "monitoring": {
+    "prometheus_metrics": [
+      "wem_coefficient_requests_total",
+      "model_hash_lookups_total",
+      "price_cache_hit_count", 
+      "stale_price_served_count",
+      "api_requests_total"
+    ],
+    "health_endpoints": [
+      "/health",
+      "/metrics"
+    ],
+    "logging": {
+      "level": "INFO",
+      "format": "json",
+      "required_fields": ["timestamp", "level", "message"]
+    }
+  },
+  
+  "junit": {
+    "classname": "SCUExplorerValidation",
+    "output_format": "xml",
+    "include_stdout": true,
+    "include_stderr": true,
+    "test_categories": [
+      "frontend",
+      "backend", 
+      "api",
+      "performance",
+      "security",
+      "compatibility"
+    ]
+  },
+  
+  "ci_environment": {
+    "node_version": "18.x",
+    "python_version": "3.9+",
+    "required_tools": ["curl", "jq", "bc", "lsof"],
+    "environment_variables": {
+      "UVICORN_LOG_LEVEL": "warning",
+      "DB_URL": "sqlite:///./local.db",
+      "FEATURE_FLAGS": "flags/ci.json",
+      "CI": "true"
+    },
+    "timeouts": {
+      "server_start": 30,
+      "test_suite": 300,
+      "individual_test": 60
+    }
+  },
+  
+  "failure_thresholds": {
+    "max_failed_tests": 0,
+    "max_performance_degradation_percent": 20,
+    "max_bundle_size_increase_percent": 10,
+    "min_test_coverage_percent": 80
+  },
+  
+  "notifications": {
+    "slack_webhook": null,
+    "email_recipients": [],
+    "github_status_checks": true,
+    "failure_escalation": {
+      "immediate": ["critical", "security"],
+      "delayed_15min": ["performance", "compatibility"],
+      "daily_summary": ["warnings", "info"]
+    }
+  }
+}

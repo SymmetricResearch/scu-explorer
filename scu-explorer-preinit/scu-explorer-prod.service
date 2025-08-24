@@ -1,0 +1,138 @@
+# SCU Explorer Production Systemd Service Unit
+# Hardened service configuration for production deployment
+#
+# Installation:
+#   sudo cp scu-explorer-prod.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable scu-explorer-prod.service
+#   sudo systemctl start scu-explorer-prod.service
+#
+# Configuration:
+#   Edit /etc/scu-explorer/scu-explorer.env for environment variables
+
+[Unit]
+Description=SCU Explorer Production API Server
+Documentation=https://github.com/scu-research/scu-explorer
+After=network-online.target
+Wants=network-online.target
+BindsTo=redis.service
+After=redis.service
+# Restart if Redis fails and recovers
+Requisite=redis.service
+
+[Service]
+Type=notify
+User=scu-explorer
+Group=scu-explorer
+WorkingDirectory=/opt/scu-explorer
+Environment="NODE_ENV=production"
+EnvironmentFile=/etc/scu-explorer/scu-explorer.env
+
+# Pre-execution checks
+ExecStartPre=/bin/bash /opt/scu-explorer/scripts/systemd-health-check.sh pre-start
+ExecStartPre=/usr/bin/find /opt/scu-explorer/dist -name "*.js" -o -name "*.css" -o -name "*.html" | /usr/bin/head -1
+ExecStartPre=+/bin/chown -R scu-explorer:scu-explorer /opt/scu-explorer/logs
+ExecStartPre=+/bin/chown -R scu-explorer:scu-explorer /var/lib/scu-explorer
+
+# Main service execution
+ExecStart=/usr/bin/python3 /opt/scu-explorer/simple_unified_api.py
+ExecStartPost=/bin/bash /opt/scu-explorer/scripts/systemd-health-check.sh post-start
+
+# Reload configuration without full restart
+ExecReload=/bin/kill -USR1 $MAINPID
+ExecReload=/bin/bash /opt/scu-explorer/scripts/systemd-health-check.sh reload
+
+# Graceful shutdown
+ExecStop=/bin/bash /opt/scu-explorer/scripts/systemd-health-check.sh pre-stop
+ExecStop=/bin/kill -TERM $MAINPID
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStartSec=60s
+TimeoutStopSec=30s
+TimeoutReloadSec=15s
+
+# Automatic restart with exponential backoff
+Restart=on-failure
+RestartSec=5s
+StartLimitIntervalSec=300s
+StartLimitBurst=3
+RestartPreventExitStatus=126 127
+
+# Resource limits and performance
+MemoryLimit=2G
+CPUQuota=150%
+TasksMax=1000
+IOWeight=500
+Nice=-5
+
+# File system access
+ReadWritePaths=/opt/scu-explorer/logs
+ReadWritePaths=/var/lib/scu-explorer
+ReadWritePaths=/tmp
+ReadOnlyPaths=/opt/scu-explorer
+StateDirectory=scu-explorer
+LogsDirectory=scu-explorer
+ConfigurationDirectory=scu-explorer
+CacheDirectory=scu-explorer
+
+# Logging to journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=scu-explorer-prod
+SyslogLevel=info
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectKernelLogs=true
+ProtectHostname=true
+ProtectClock=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RemoveIPC=true
+
+# Filesystem protections
+PrivateTmp=true
+PrivateDevices=true
+DevicePolicy=closed
+ProtectProc=invisible
+ProcSubset=pid
+
+# Network security
+PrivateNetwork=false
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+IPAddressAllow=10.0.0.0/8
+IPAddressAllow=172.16.0.0/12
+IPAddressAllow=192.168.0.0/16
+
+# Capability restrictions
+CapabilityBoundingSet=
+AmbientCapabilities=
+SeccompFilter=~@clock @cpu-emulation @debug @keyring @module @mount @obsolete @raw-io @reboot @swap @privileged
+
+# Namespace isolation
+PrivateUsers=true
+DynamicUser=false
+UMask=0027
+
+# Systemd notify support
+NotifyAccess=main
+WatchdogSec=60s
+
+# Environment security
+UnsetEnvironment=HOME
+UnsetEnvironment=USER
+
+[Install]
+WantedBy=multi-user.target
+Also=scu-explorer-health.timer
+
+# Health monitoring timer (optional companion unit)
+# Create scu-explorer-health.timer separately for periodic health checks

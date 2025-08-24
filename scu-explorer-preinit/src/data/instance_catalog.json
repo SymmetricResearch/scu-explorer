@@ -1,0 +1,400 @@
+{
+  "providers": {
+    "aws": {
+      "displayName": "Amazon Web Services",
+      "regions": ["us-east-1", "us-west-2", "eu-west-1", "ap-southeast-1"],
+      "instances": {
+        "t3.micro": {
+          "vcpu": 2,
+          "memory": 1,
+          "category": "general",
+          "generation": "current",
+          "description": "Burstable general purpose",
+          "carbonNeutral": false,
+          "sustainabilityData": {
+            "carbonFootprint": 0.012,
+            "renewableEnergyPercent": 65,
+            "certifications": ["AWS Carbon Neutral Pledge"],
+            "providerSustainabilityUrl": "https://sustainability.aboutamazon.com/environment/the-cloud"
+          }
+        },
+        "t3.small": {
+          "vcpu": 2,
+          "memory": 2,
+          "category": "general",
+          "generation": "current",
+          "description": "Burstable general purpose",
+          "carbonNeutral": true,
+          "sustainabilityData": {
+            "carbonFootprint": 0.018,
+            "renewableEnergyPercent": 80,
+            "certifications": ["AWS Carbon Neutral Pledge", "Green Grid Certified"],
+            "providerSustainabilityUrl": "https://sustainability.aboutamazon.com/environment/the-cloud"
+          }
+        },
+        "t3.medium": {
+          "vcpu": 2,
+          "memory": 4,
+          "category": "general",
+          "generation": "current",
+          "description": "Burstable general purpose"
+        },
+        "t3.large": {
+          "vcpu": 2,
+          "memory": 8,
+          "category": "general",
+          "generation": "current",
+          "description": "Burstable general purpose"
+        },
+        "m5.large": {
+          "vcpu": 2,
+          "memory": 8,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose",
+          "carbonNeutral": true,
+          "sustainabilityData": {
+            "carbonFootprint": 0.032,
+            "renewableEnergyPercent": 85,
+            "certifications": ["AWS Carbon Neutral Pledge", "ENERGY STAR Certified"],
+            "providerSustainabilityUrl": "https://sustainability.aboutamazon.com/environment/the-cloud"
+          }
+        },
+        "m5.xlarge": {
+          "vcpu": 4,
+          "memory": 16,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose"
+        },
+        "m5.2xlarge": {
+          "vcpu": 8,
+          "memory": 32,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose"
+        },
+        "m5.4xlarge": {
+          "vcpu": 16,
+          "memory": 64,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose"
+        },
+        "c5.large": {
+          "vcpu": 2,
+          "memory": 4,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized"
+        },
+        "c5.xlarge": {
+          "vcpu": 4,
+          "memory": 8,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized",
+          "carbonNeutral": false,
+          "sustainabilityData": {
+            "carbonFootprint": 0.055,
+            "renewableEnergyPercent": 65,
+            "certifications": ["AWS Carbon Neutral Pledge"],
+            "providerSustainabilityUrl": "https://sustainability.aboutamazon.com/environment/the-cloud"
+          }
+        },
+        "c5.2xlarge": {
+          "vcpu": 8,
+          "memory": 16,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized"
+        },
+        "c5.4xlarge": {
+          "vcpu": 16,
+          "memory": 32,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized",
+          "bareMetalRequired": true
+        },
+        "r5.large": {
+          "vcpu": 2,
+          "memory": 16,
+          "category": "memory",
+          "generation": "current",
+          "description": "Memory optimized"
+        },
+        "r5.xlarge": {
+          "vcpu": 4,
+          "memory": 32,
+          "category": "memory",
+          "generation": "current",
+          "description": "Memory optimized"
+        },
+        "r5.2xlarge": {
+          "vcpu": 8,
+          "memory": 64,
+          "category": "memory",
+          "generation": "current",
+          "description": "Memory optimized"
+        },
+        "r5.4xlarge": {
+          "vcpu": 16,
+          "memory": 128,
+          "category": "memory",
+          "generation": "current",
+          "description": "Memory optimized",
+          "bareMetalRequired": true
+        },
+        "p3.2xlarge": {
+          "vcpu": 8,
+          "memory": 61,
+          "gpu": 1,
+          "gpuModel": "V100",
+          "category": "gpu",
+          "generation": "current",
+          "description": "GPU accelerated (1x V100)",
+          "bareMetalRequired": true
+        },
+        "p3.8xlarge": {
+          "vcpu": 32,
+          "memory": 244,
+          "gpu": 4,
+          "gpuModel": "V100",
+          "category": "gpu",
+          "generation": "current",
+          "description": "GPU accelerated (4x V100)",
+          "bareMetalRequired": true
+        }
+      }
+    },
+    "gcp": {
+      "displayName": "Google Cloud Platform",
+      "regions": ["us-central1", "us-east1", "europe-west1", "asia-southeast1"],
+      "instances": {
+        "e2-micro": {
+          "vcpu": 0.25,
+          "memory": 1,
+          "category": "general",
+          "generation": "current",
+          "description": "Shared core"
+        },
+        "e2-small": {
+          "vcpu": 0.5,
+          "memory": 2,
+          "category": "general",
+          "generation": "current",
+          "description": "Shared core"
+        },
+        "e2-medium": {
+          "vcpu": 1,
+          "memory": 4,
+          "category": "general",
+          "generation": "current",
+          "description": "Shared core"
+        },
+        "e2-standard-2": {
+          "vcpu": 2,
+          "memory": 8,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose",
+          "carbonNeutral": true,
+          "sustainabilityData": {
+            "carbonFootprint": 0.025,
+            "renewableEnergyPercent": 100,
+            "certifications": ["Carbon Neutral by 2030", "100% Renewable Energy"],
+            "providerSustainabilityUrl": "https://cloud.google.com/sustainability"
+          }
+        },
+        "e2-standard-4": {
+          "vcpu": 4,
+          "memory": 16,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose",
+          "carbonNeutral": true,
+          "sustainabilityData": {
+            "carbonFootprint": 0.045,
+            "renewableEnergyPercent": 100,
+            "certifications": ["Carbon Neutral by 2030", "100% Renewable Energy"],
+            "providerSustainabilityUrl": "https://cloud.google.com/sustainability"
+          }
+        },
+        "e2-standard-8": {
+          "vcpu": 8,
+          "memory": 32,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose"
+        },
+        "e2-standard-16": {
+          "vcpu": 16,
+          "memory": 64,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose"
+        },
+        "c2-standard-4": {
+          "vcpu": 4,
+          "memory": 16,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized"
+        },
+        "c2-standard-8": {
+          "vcpu": 8,
+          "memory": 32,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized"
+        },
+        "c2-standard-16": {
+          "vcpu": 16,
+          "memory": 64,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized"
+        },
+        "m2-ultramem-208": {
+          "vcpu": 208,
+          "memory": 5888,
+          "category": "memory",
+          "generation": "current",
+          "description": "Ultra memory optimized"
+        },
+        "a2-highgpu-1g": {
+          "vcpu": 12,
+          "memory": 85,
+          "gpu": 1,
+          "gpuModel": "A100",
+          "category": "gpu",
+          "generation": "current",
+          "description": "GPU accelerated (1x A100)",
+          "bareMetalRequired": true,
+          "carbonNeutral": false,
+          "sustainabilityData": {
+            "carbonFootprint": 0.285,
+            "renewableEnergyPercent": 100,
+            "certifications": ["Carbon Neutral by 2030"],
+            "providerSustainabilityUrl": "https://cloud.google.com/sustainability"
+          }
+        }
+      }
+    },
+    "azure": {
+      "displayName": "Microsoft Azure",
+      "regions": ["eastus", "westus2", "westeurope", "southeastasia"],
+      "instances": {
+        "B1s": {
+          "vcpu": 1,
+          "memory": 1,
+          "category": "general",
+          "generation": "current",
+          "description": "Burstable"
+        },
+        "B2s": {
+          "vcpu": 2,
+          "memory": 4,
+          "category": "general",
+          "generation": "current",
+          "description": "Burstable"
+        },
+        "D2s_v5": {
+          "vcpu": 2,
+          "memory": 8,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose v5",
+          "carbonNeutral": true,
+          "sustainabilityData": {
+            "carbonFootprint": 0.028,
+            "renewableEnergyPercent": 90,
+            "certifications": ["Carbon Negative by 2030", "Renewable Energy Initiative"],
+            "providerSustainabilityUrl": "https://azure.microsoft.com/en-us/global-infrastructure/sustainability/"
+          }
+        },
+        "D4s_v5": {
+          "vcpu": 4,
+          "memory": 16,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose v5",
+          "carbonNeutral": false,
+          "sustainabilityData": {
+            "carbonFootprint": 0.052,
+            "renewableEnergyPercent": 75,
+            "certifications": ["Carbon Negative by 2030"],
+            "providerSustainabilityUrl": "https://azure.microsoft.com/en-us/global-infrastructure/sustainability/"
+          }
+        },
+        "D8s_v5": {
+          "vcpu": 8,
+          "memory": 32,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose v5"
+        },
+        "D16s_v5": {
+          "vcpu": 16,
+          "memory": 64,
+          "category": "general",
+          "generation": "current",
+          "description": "General purpose v5"
+        },
+        "F2s_v2": {
+          "vcpu": 2,
+          "memory": 4,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized v2"
+        },
+        "F4s_v2": {
+          "vcpu": 4,
+          "memory": 8,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized v2"
+        },
+        "F8s_v2": {
+          "vcpu": 8,
+          "memory": 16,
+          "category": "compute",
+          "generation": "current",
+          "description": "Compute optimized v2"
+        },
+        "E2s_v5": {
+          "vcpu": 2,
+          "memory": 16,
+          "category": "memory",
+          "generation": "current",
+          "description": "Memory optimized v5"
+        },
+        "E4s_v5": {
+          "vcpu": 4,
+          "memory": 32,
+          "category": "memory",
+          "generation": "current",
+          "description": "Memory optimized v5"
+        },
+        "E8s_v5": {
+          "vcpu": 8,
+          "memory": 64,
+          "category": "memory",
+          "generation": "current",
+          "description": "Memory optimized v5"
+        },
+        "NC6s_v3": {
+          "vcpu": 6,
+          "memory": 112,
+          "gpu": 1,
+          "gpuModel": "V100",
+          "category": "gpu",
+          "generation": "current",
+          "description": "GPU accelerated (1x V100)",
+          "bareMetalRequired": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+SCU Explorer - Skeptic Gate Baseline
+Generated: Fri  8 Aug 14:54:10 BST 2025
+Git SHA: 321c93d53f1141a09737ebb278a53c1f9fbc06ad
+
+Build Status: ✅ PASS (exit code 0)
+TypeScript Compilation: ✅ PASS 
+Feature Flags: ✅ Implemented (SCU_RANKING_V1, CALIBRATION_MONITOR)
+Cypress Tests: ✅ Created (skeptic-gate.cy.ts)
+Pre-commit Config: ✅ Created
+
+Component Visibility Rules:
+- ExecutionFeedbackTab: visible when SCU_RANKING_V1=true
+- ProvenanceCard: visible when SCU_RANKING_V1=true AND advanced mode
+- CalibrationMonitor: visible when CALIBRATION_MONITOR=true
+
+Critical Regression Guards:
+- Slider interactions must result in SCU \!= 0.0000  
+- SF Analysis must never throw 'fullResponse undefined'
+- Feature flags must control component rendering

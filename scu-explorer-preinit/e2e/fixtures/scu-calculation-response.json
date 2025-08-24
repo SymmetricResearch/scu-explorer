@@ -1,0 +1,23 @@
+{
+  "effective_scu": 2.45,
+  "base_scu": 2.0,
+  "workload_efficiency_multiplier": 1.15,
+  "scaling_factor": 1.067,
+  "components": {
+    "vcpu": 4,
+    "memory_gb": 16,
+    "storage_gb": 100,
+    "network_gbps": 1.0
+  },
+  "workload": {
+    "type": "ml_training",
+    "cpu_intensity": 0.8,
+    "memory_intensity": 0.9,
+    "io_intensity": 0.3
+  },
+  "metadata": {
+    "calculation_time_ms": 12,
+    "timestamp": "2025-08-11T10:30:00Z",
+    "version": "v1.0"
+  }
+}

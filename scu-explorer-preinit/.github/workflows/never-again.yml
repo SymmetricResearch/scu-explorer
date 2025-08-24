@@ -1,0 +1,416 @@
+name: "Never Again" Validation Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+    inputs:
+      verbose:
+        description: 'Enable verbose output'
+        required: false
+        default: false
+        type: boolean
+      skip_performance:
+        description: 'Skip performance tests'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  CI: true
+  NODE_VERSION: '18.x'
+  PYTHON_VERSION: '3.9'
+  TIMEOUT_MINUTES: 10
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validation:
+    name: Comprehensive CI Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    
+    strategy:
+      matrix:
+        validation-suite: [
+          "frontend-assets",
+          "backend-api", 
+          "performance",
+          "security",
+          "compatibility"
+        ]
+      fail-fast: false
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            curl \
+            jq \
+            bc \
+            lsof \
+            sqlite3
+          
+          # Verify installations
+          curl --version
+          jq --version
+          bc --version
+
+      - name: Install Frontend Dependencies
+        run: |
+          npm ci --prefer-offline --no-audit
+          echo "Node modules installed: $(du -sh node_modules | cut -f1)"
+
+      - name: Install Backend Dependencies
+        run: |
+          pip install -r requirements.txt
+          echo "Python packages installed: $(pip list | wc -l) packages"
+
+      - name: Verify Configuration
+        run: |
+          echo "Validating CI configuration..."
+          if [[ -f "ci/validation-config.json" ]]; then
+            jq . ci/validation-config.json > /dev/null
+            echo "✅ Configuration file is valid JSON"
+          else
+            echo "⚠️  Configuration file not found, will use defaults"
+          fi
+          
+          echo "Environment check:"
+          echo "  Node: $(node --version)"
+          echo "  NPM: $(npm --version)"  
+          echo "  Python: $(python --version)"
+          echo "  CI Mode: $CI"
+
+      - name: Build Frontend Assets
+        run: |
+          echo "Building production frontend..."
+          npm run build
+          
+          echo "Verifying build output:"
+          ls -la dist/
+          echo "Bundle sizes:"
+          du -sh dist/assets/*
+          
+          # Quick asset verification
+          if [[ ! -f "dist/index.html" ]]; then
+            echo "❌ Build failed: index.html not found"
+            exit 1
+          fi
+          echo "✅ Frontend build completed successfully"
+
+      - name: Database Setup
+        run: |
+          echo "Setting up database for validation..."
+          export DB_URL="sqlite:///./test.db"
+          
+          # Run any necessary database migrations
+          if [[ -f "alembic.ini" ]]; then
+            echo "Running database migrations..."
+            alembic upgrade head || echo "Migration not available, continuing..."
+          fi
+          
+          echo "✅ Database setup completed"
+
+      - name: Run Never Again Validation Suite
+        id: validation
+        run: |
+          echo "Starting comprehensive validation suite..."
+          
+          # Set validation parameters based on matrix
+          VALIDATION_ARGS=""
+          if [[ "${{ github.event.inputs.verbose }}" == "true" ]]; then
+            VALIDATION_ARGS="$VALIDATION_ARGS --verbose"
+          fi
+          
+          if [[ "${{ matrix.validation-suite }}" == "performance" ]] && [[ "${{ github.event.inputs.skip_performance }}" == "true" ]]; then
+            echo "⚠️  Skipping performance tests as requested"
+            echo "validation_skipped=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          # Create results directory
+          mkdir -p test-results
+          
+          # Run validation with JUnit output
+          ./scripts/ci-never-again.sh \
+            --config ci/validation-config.json \
+            --junit-output "test-results/validation-${{ matrix.validation-suite }}.xml" \
+            --timeout 300 \
+            $VALIDATION_ARGS
+          
+          echo "validation_completed=true" >> $GITHUB_OUTPUT
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: validation-results-${{ matrix.validation-suite }}
+          path: |
+            test-results/
+            server.log
+            *.log
+          retention-days: 7
+
+      - name: Publish Test Report
+        if: always() && steps.validation.outputs.validation_completed == 'true'
+        uses: dorny/test-reporter@v1
+        with:
+          name: Validation Report (${{ matrix.validation-suite }})
+          path: test-results/validation-${{ matrix.validation-suite }}.xml
+          reporter: java-junit
+          fail-on-error: true
+
+      - name: Performance Regression Check
+        if: matrix.validation-suite == 'performance' && steps.validation.outputs.validation_completed == 'true'
+        run: |
+          echo "Checking for performance regressions..."
+          
+          # Extract performance metrics from validation results
+          if [[ -f "test-results/validation-performance.xml" ]]; then
+            # Parse test times from JUnit XML
+            RESPONSE_TIMES=$(grep 'time=' test-results/validation-performance.xml | sed 's/.*time="\([^"]*\)".*/\1/' | sort -n)
+            MAX_TIME=$(echo "$RESPONSE_TIMES" | tail -1)
+            
+            echo "Maximum response time: ${MAX_TIME}s"
+            
+            # Check against threshold (2 seconds = 2.000)
+            if (( $(echo "$MAX_TIME > 2.000" | bc -l) )); then
+              echo "❌ Performance regression detected: ${MAX_TIME}s > 2.000s threshold"
+              exit 1
+            else
+              echo "✅ Performance within acceptable limits: ${MAX_TIME}s"
+            fi
+          fi
+
+      - name: Security Scan
+        if: matrix.validation-suite == 'security' && steps.validation.outputs.validation_completed == 'true'
+        run: |
+          echo "Running security scans..."
+          
+          # NPM audit
+          echo "Checking for npm vulnerabilities..."
+          npm audit --audit-level=high || echo "⚠️  NPM audit found issues (non-blocking in CI)"
+          
+          # Python safety check (if available)
+          if command -v safety > /dev/null; then
+            echo "Checking Python dependencies..."
+            safety check || echo "⚠️  Python safety check found issues (non-blocking in CI)"
+          fi
+          
+          echo "✅ Security scan completed"
+
+      - name: Bundle Size Analysis
+        if: matrix.validation-suite == 'frontend-assets' && steps.validation.outputs.validation_completed == 'true'
+        run: |
+          echo "Analyzing bundle sizes..."
+          
+          # Calculate total bundle size
+          TOTAL_SIZE=0
+          for file in dist/assets/*.js dist/assets/*.css; do
+            if [[ -f "$file" ]]; then
+              SIZE=$(stat -c%s "$file" 2>/dev/null || echo "0")
+              SIZE_KB=$((SIZE / 1024))
+              TOTAL_SIZE=$((TOTAL_SIZE + SIZE_KB))
+              echo "  $(basename "$file"): ${SIZE_KB}kb"
+            fi
+          done
+          
+          echo "Total bundle size: ${TOTAL_SIZE}kb"
+          
+          # Check against limit (300kb)
+          if [[ $TOTAL_SIZE -gt 300 ]]; then
+            echo "❌ Bundle size ${TOTAL_SIZE}kb exceeds 300kb limit"
+            
+            # Create comment for PR if applicable
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              echo "bundle_size_exceeded=true" >> $GITHUB_OUTPUT
+              echo "bundle_size=${TOTAL_SIZE}" >> $GITHUB_OUTPUT
+            fi
+            exit 1
+          else
+            echo "✅ Bundle size within limits: ${TOTAL_SIZE}kb/300kb"
+          fi
+
+  summary:
+    name: Validation Summary
+    runs-on: ubuntu-latest
+    needs: validation
+    if: always()
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v3
+        with:
+          path: all-results
+
+      - name: Generate Summary Report
+        run: |
+          echo "# 🛡️ Never Again Validation Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Check validation results
+          TOTAL_SUITES=0
+          PASSED_SUITES=0
+          FAILED_SUITES=0
+          
+          for suite in frontend-assets backend-api performance security compatibility; do
+            TOTAL_SUITES=$((TOTAL_SUITES + 1))
+            
+            if [[ -f "all-results/validation-results-$suite/validation-$suite.xml" ]]; then
+              FAILURES=$(grep 'failures=' "all-results/validation-results-$suite/validation-$suite.xml" | sed 's/.*failures="\([^"]*\)".*/\1/' | head -1)
+              
+              if [[ "$FAILURES" == "0" ]]; then
+                PASSED_SUITES=$((PASSED_SUITES + 1))
+                echo "- ✅ $suite: PASSED" >> $GITHUB_STEP_SUMMARY
+              else
+                FAILED_SUITES=$((FAILED_SUITES + 1))
+                echo "- ❌ $suite: FAILED ($FAILURES failures)" >> $GITHUB_STEP_SUMMARY
+              fi
+            else
+              FAILED_SUITES=$((FAILED_SUITES + 1))
+              echo "- ❓ $suite: NO RESULTS" >> $GITHUB_STEP_SUMMARY
+            fi
+          done
+          
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Summary:** $PASSED_SUITES/$TOTAL_SUITES validation suites passed" >> $GITHUB_STEP_SUMMARY
+          
+          if [[ $FAILED_SUITES -gt 0 ]]; then
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "🔥 **VALIDATION FAILED** - Application not ready for production!" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Review the individual test reports for detailed failure information." >> $GITHUB_STEP_SUMMARY
+            exit 1
+          else
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "🎉 **ALL VALIDATIONS PASSED** - Application ready for production!" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Comment on PR (if applicable)
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            
+            // Generate PR comment
+            let comment = '## 🛡️ Never Again Validation Results\n\n';
+            
+            // Add validation results
+            const suites = ['frontend-assets', 'backend-api', 'performance', 'security', 'compatibility'];
+            let allPassed = true;
+            
+            comment += '| Validation Suite | Status | Details |\n';
+            comment += '|------------------|--------|----------|\n';
+            
+            for (const suite of suites) {
+              const resultPath = `all-results/validation-results-${suite}/validation-${suite}.xml`;
+              if (fs.existsSync(resultPath)) {
+                const content = fs.readFileSync(resultPath, 'utf8');
+                const failures = content.match(/failures="(\d+)"/)?.[1] || '0';
+                const tests = content.match(/tests="(\d+)"/)?.[1] || '0';
+                
+                if (failures === '0') {
+                  comment += `| ${suite} | ✅ PASSED | ${tests} tests passed |\n`;
+                } else {
+                  comment += `| ${suite} | ❌ FAILED | ${failures}/${tests} tests failed |\n`;
+                  allPassed = false;
+                }
+              } else {
+                comment += `| ${suite} | ❓ NO RESULTS | Results not available |\n`;
+                allPassed = false;
+              }
+            }
+            
+            if (allPassed) {
+              comment += '\n🎉 **All validations passed!** This PR is ready for production deployment.';
+            } else {
+              comment += '\n🔥 **Some validations failed.** Please review the test results and fix the issues before merging.';
+            }
+            
+            // Post comment
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  # Separate job for deployment readiness
+  deployment-ready:
+    name: Deployment Readiness Check
+    runs-on: ubuntu-latest  
+    needs: validation
+    if: success() && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Production Readiness Verification
+        run: |
+          echo "🚀 Verifying production readiness..."
+          
+          # Check required files exist
+          REQUIRED_FILES=(
+            "dist/index.html"
+            "src/api/app.py"
+            "requirements.txt"
+            "package.json"
+            "ci/validation-config.json"
+          )
+          
+          for file in "${REQUIRED_FILES[@]}"; do
+            if [[ -f "$file" ]]; then
+              echo "✅ $file exists"
+            else
+              echo "❌ Required file missing: $file"
+              exit 1
+            fi
+          done
+          
+          echo "🎉 All production readiness checks passed!"
+          echo "Application is validated and ready for deployment."
+
+      - name: Create Deployment Tag (if main branch)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "Creating deployment tag..."
+          TAG="validated-$(date +%Y%m%d-%H%M%S)"
+          echo "Generated tag: $TAG"
+          
+          # Note: In a real scenario, you would create and push the tag
+          # git tag -a "$TAG" -m "Validated build ready for deployment"
+          # git push origin "$TAG"
+          
+          echo "deployment_tag=$TAG" >> $GITHUB_OUTPUT

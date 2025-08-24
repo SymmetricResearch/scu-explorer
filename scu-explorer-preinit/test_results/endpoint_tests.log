@@ -1,0 +1,157 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-7.4.3, pluggy-1.6.0 -- /bin/python3
+cachedir: .pytest_cache
+hypothesis profile 'default'
+benchmark: 5.1.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/carlanthony/Documents/GitHub/scu-research
+configfile: pytest.ini
+plugins: hypothesis-6.135.26, langsmith-0.3.19, cov-6.1.1, mock-3.12.0, asyncio-0.21.1, anyio-4.9.0, xdist-3.6.1, freezegun-0.4.2, benchmark-5.1.0, base-url-2.1.0, hydra-core-1.3.2, dash-3.0.0, playwright-0.7.0
+asyncio: mode=strict
+collecting ... collected 23 items
+
+tests/contracts/test_endpoints.py::TestHealthEndpoint::test_health_response_structure PASSED [  4%]
+tests/contracts/test_endpoints.py::TestHealthEndpoint::test_health_performance_consistency PASSED [  8%]
+tests/contracts/test_endpoints.py::TestEffectiveSCUEndpoint::test_effective_scu_basic_calculation FAILED [ 13%]
+tests/contracts/test_endpoints.py::TestEffectiveSCUEndpoint::test_effective_scu_workload_types PASSED [ 17%]
+tests/contracts/test_endpoints.py::TestEffectiveSCUEndpoint::test_effective_scu_gpu_scaling FAILED [ 21%]
+tests/contracts/test_endpoints.py::TestWEMCoefficientsEndpoint::test_wem_coefficients_structure FAILED [ 26%]
+tests/contracts/test_endpoints.py::TestWEMCoefficientsEndpoint::test_wem_coefficients_domains FAILED [ 30%]
+tests/contracts/test_endpoints.py::TestSFCurveParamsEndpoint::test_sf_curve_params_structure FAILED [ 34%]
+tests/contracts/test_endpoints.py::TestSFCurveParamsEndpoint::test_sf_curve_params_workload_consistency FAILED [ 39%]
+tests/contracts/test_endpoints.py::TestPriceIndexEndpoint::test_price_index_ci_mode_structure FAILED [ 43%]
+tests/contracts/test_endpoints.py::TestRecommendationEndpoint::test_recommendation_basic_structure FAILED [ 47%]
+tests/contracts/test_endpoints.py::TestMetricsEndpoint::test_metrics_prometheus_format FAILED [ 52%]
+tests/contracts/test_endpoints.py::TestMetricsEndpoint::test_metrics_format_compliance PASSED [ 56%]
+tests/contracts/test_endpoints.py::TestSchemaHashValidation::test_openapi_schema_hash_stability FAILED [ 60%]
+tests/contracts/test_endpoints.py::TestEndpointPerformanceSuite::test_endpoint_performance_targets[/health-GET-None] PASSED [ 65%]
+tests/contracts/test_endpoints.py::TestEndpointPerformanceSuite::test_endpoint_performance_targets[/v1/wem_coefficients-GET-None] PASSED [ 69%]
+tests/contracts/test_endpoints.py::TestEndpointPerformanceSuite::test_endpoint_performance_targets[/v1/sf_curve_params-GET-None] FAILED [ 73%]
+tests/contracts/test_endpoints.py::TestEndpointPerformanceSuite::test_endpoint_performance_targets[/v0.9/effective_scu-POST-payload3] PASSED [ 78%]
+tests/contracts/test_endpoints.py::TestEndpointPerformanceSuite::test_endpoint_performance_targets[/v1/price-index-GET-None] PASSED [ 82%]
+tests/contracts/test_endpoints.py::TestEndpointPerformanceSuite::test_endpoint_performance_targets[/metrics-GET-None] PASSED [ 86%]
+tests/contracts/test_endpoints.py::TestErrorHandlingContracts::test_invalid_endpoint_404 PASSED [ 91%]
+tests/contracts/test_endpoints.py::TestErrorHandlingContracts::test_malformed_post_requests PASSED [ 95%]
+tests/contracts/test_endpoints.py::TestErrorHandlingContracts::test_health_endpoint_reliability PASSED [100%]
+
+=================================== FAILURES ===================================
+________ TestEffectiveSCUEndpoint.test_effective_scu_basic_calculation _________
+tests/contracts/test_endpoints.py:176: in test_effective_scu_basic_calculation
+    assert field in data, f"Missing required field: {field}"
+E   AssertionError: Missing required field: base_scu
+E   assert 'base_scu' in {'effective_scu': 9.6968, 'fullResponse': {'base_scu': 12.4, 'sf': 0.92, 'wem': 0.85}}
+___________ TestEffectiveSCUEndpoint.test_effective_scu_gpu_scaling ____________
+tests/contracts/test_endpoints.py:221: in test_effective_scu_gpu_scaling
+    assert gpu_scu > base_scu, f"GPU scaling ineffective: {gpu_scu} <= {base_scu}"
+E   AssertionError: GPU scaling ineffective: 19.3936 <= 19.3936
+E   assert 19.3936 > 19.3936
+_________ TestWEMCoefficientsEndpoint.test_wem_coefficients_structure __________
+tests/contracts/test_endpoints.py:237: in test_wem_coefficients_structure
+    assert field in data, f"Missing required field: {field}"
+E   AssertionError: Missing required field: total
+E   assert 'total' in {'coefficients': {'AE': 0.9, 'IE': 0.85, 'ME': 0.88, 'OE': 0.87}, 'domain': 'general', 'version': 'v1.0'}
+__________ TestWEMCoefficientsEndpoint.test_wem_coefficients_domains ___________
+tests/contracts/test_endpoints.py:261: in test_wem_coefficients_domains
+    assert "total" in data
+E   AssertionError: assert 'total' in {'coefficients': {'AE': 0.9, 'IE': 0.85, 'ME': 0.88, 'OE': 0.87}, 'domain': 'general', 'version': 'v1.0'}
+___________ TestSFCurveParamsEndpoint.test_sf_curve_params_structure ___________
+tests/contracts/test_endpoints.py:274: in test_sf_curve_params_structure
+    assert response.status_code == 200
+E   assert 405 == 200
+E    +  where 405 = <Response [405]>.status_code
+_____ TestSFCurveParamsEndpoint.test_sf_curve_params_workload_consistency ______
+tests/contracts/test_endpoints.py:306: in test_sf_curve_params_workload_consistency
+    assert response.status_code == 200
+E   assert 405 == 200
+E    +  where 405 = <Response [405]>.status_code
+__________ TestPriceIndexEndpoint.test_price_index_ci_mode_structure ___________
+tests/contracts/test_endpoints.py:328: in test_price_index_ci_mode_structure
+    assert field in data, f"Missing required field: {field}"
+E   AssertionError: Missing required field: providers
+E   assert 'providers' in {'ci_mode': True, 'currency': 'USD', 'domain': 'general', 'freshness_minutes': 5, ...}
+________ TestRecommendationEndpoint.test_recommendation_basic_structure ________
+tests/contracts/test_endpoints.py:374: in test_recommendation_basic_structure
+    assert "recommendations" in data, "Missing recommendations field"
+E   AssertionError: Missing recommendations field
+E   assert 'recommendations' in {'candidates': [{'effective_scu': 10.1816, 'hourly_price': 0.192, 'instance_type': 'm5.xlarge', 'memory': 16, ...}, {'effective_scu': 9.8907, 'hourly_price': 0.184, 'instance_type': 'Standard_D4s_v3', 'memory': 16, ...}, {'effective_scu': 10.4725, 'hourly_price': 0.198, 'instance_type': 'n2-standard-4', 'memory': 16, ...}], 'scu_ranking_enabled': False, 'total_candidates': 3}
+______________ TestMetricsEndpoint.test_metrics_prometheus_format ______________
+tests/contracts/test_endpoints.py:412: in test_metrics_prometheus_format
+    assert metric in metrics_text, f"Missing required metric: {metric}"
+E   AssertionError: Missing required metric: wem_coefficient_requests_total
+E   assert 'wem_coefficient_requests_total' in '# HELP scu_api_requests_total Total SCU API requests\n# TYPE scu_api_requests_total counter\nscu_api_requests_total{endpoint="scu_coeff_version"} 3.0\nscu_api_requests_total{endpoint="scu_model_hash"} 3.0\nscu_api_requests_total{endpoint="telemetry_run"} 2.0\nscu_api_requests_total{endpoint="effective_scu"} 128.0\nscu_api_requests_total{endpoint="sf_curve_params"} 7.0\nscu_api_requests_total{endpoint="wem_coefficients"} 47.0\nscu_api_requests_total{endpoint="recommendation"} 5.0\n# HELP scu_api_requests_created Total SCU API requests\n# TYPE scu_api_requests_created gauge\nscu_api_requests_created{endpoint="scu_coeff_version"} 1.75470603102084e+09\nscu_api_requests_created{endpoint="scu_model_hash"} 1.7547060380772605e+09\nscu_api_requests_created{endpoint="telemetry_run"} 1.7547060742857904e+09\nscu_api_requests_created{endpoint="effective_scu"} 1.7547060839118707e+09\nscu_api_requests_created{endpoint="sf_curve_params"} 1.7547060935124037e+09\nscu_api_requests_created{endpoint="wem_coefficients"} 1.7547060988358228e+09\nscu_api_requests_created{endpoint="recommendation"} 1.7547062662110648e+09\n# HELP scu_api_errors_total Total SCU errors\n# TYPE scu_api_errors_total counter\n# HELP scu_api_effective_seconds SCU calculation duration\n# TYPE scu_api_effective_seconds histogram\nscu_api_effective_seconds_bucket{le="0.005"} 133.0\nscu_api_effective_seconds_bucket{le="0.01"} 133.0\nscu_api_effective_seconds_bucket{le="0.025"} 133.0\nscu_api_effective_seconds_bucket{le="0.05"} 133.0\nscu_api_effective_seconds_bucket{le="0.075"} 133.0\nscu_api_effective_seconds_bucket{le="0.1"} 133.0\nscu_api_effective_seconds_bucket{le="0.25"} 133.0\nscu_api_effective_seconds_bucket{le="0.5"} 133.0\nscu_api_effective_seconds_bucket{le="0.75"} 133.0\nscu_api_effective_seconds_bucket{le="1.0"} 133.0\nscu_api_effective_seconds_bucket{le="2.5"} 133.0\nscu_api_effective_seconds_bucket{le="5.0"} 133.0\nscu_api_effective_seconds_bucket{le="7.5"} 133.0\nscu_api_effective_seconds_bucket{le="10.0"} 133.0\nscu_api_effective_seconds_bucket{le="+Inf"} 133.0\nscu_api_effective_seconds_count 133.0\nscu_api_effective_seconds_sum 0.0003116130828857422\n# HELP scu_api_effective_seconds_created SCU calculation duration\n# TYPE scu_api_effective_seconds_created gauge\nscu_api_effective_seconds_created 1.754706022994581e+09\n'
+_________ TestSchemaHashValidation.test_openapi_schema_hash_stability __________
+tests/contracts/test_endpoints.py:465: in test_openapi_schema_hash_stability
+    assert current_hash == expected_hash, f"Schema regression detected: {current_hash} != {expected_hash}"
+E   AssertionError: Schema regression detected: 45bb548ff32edb1a7c65f120565af234550616ba0b8abe309bd69d3ca40ddd03 != 60898d001266e5a356338196c4b2634bcf368aee06c26008e8b0dfaa8004a5a3
+E   assert '45bb548ff32edb1a7c65f120565af234550616ba0b8abe309bd69d3ca40ddd03' == '60898d001266e5a356338196c4b2634bcf368aee06c26008e8b0dfaa8004a5a3'
+E     - 60898d001266e5a356338196c4b2634bcf368aee06c26008e8b0dfaa8004a5a3
+E     + 45bb548ff32edb1a7c65f120565af234550616ba0b8abe309bd69d3ca40ddd03
+----------------------------- Captured stdout call -----------------------------
+⚠️  Schema hash mismatch!
+   Expected: 60898d001266e5a356338196c4b2634bcf368aee06c26008e8b0dfaa8004a5a3
+   Current:  45bb548ff32edb1a7c65f120565af234550616ba0b8abe309bd69d3ca40ddd03
+   This indicates API schema changes. Update hash if intentional.
+_ TestEndpointPerformanceSuite.test_endpoint_performance_targets[/v1/sf_curve_params-GET-None] _
+tests/contracts/test_endpoints.py:491: in test_endpoint_performance_targets
+    assert response.status_code == 200, f"{endpoint} returned {response.status_code}"
+E   AssertionError: /v1/sf_curve_params returned 405
+E   assert 405 == 200
+E    +  where 405 = <Response [405]>.status_code
+=============================== warnings summary ===============================
+../../../../.local/lib/python3.10/site-packages/pydantic/fields.py:1093: 34 warnings
+  /home/carlanthony/.local/lib/python3.10/site-packages/pydantic/fields.py:1093: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` is deprecated and will be removed. Use `json_schema_extra` instead. (Extra keys: 'example'). Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    warn(
+
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323
+  /home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:323: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298
+  /home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:298: PydanticDeprecatedSince20: `json_encoders` is deprecated. See https://docs.pydantic.dev/2.11/concepts/serialization/#custom-serializers for alternatives. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    warnings.warn(
+
+../../../../.local/lib/python3.10/site-packages/aioredis/connection.py:68
+  /home/carlanthony/.local/lib/python3.10/site-packages/aioredis/connection.py:68: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    hiredis_version = StrictVersion(hiredis.__version__)
+
+../../../../.local/lib/python3.10/site-packages/aioredis/connection.py:69
+  /home/carlanthony/.local/lib/python3.10/site-packages/aioredis/connection.py:69: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if hiredis_version < StrictVersion("1.0.0"):
+
+../../../../.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:373
+  /home/carlanthony/.local/lib/python3.10/site-packages/pydantic/_internal/_config.py:373: UserWarning: Valid config keys have changed in V2:
+  * 'schema_extra' has been renamed to 'json_schema_extra'
+    warnings.warn(message, UserWarning)
+
+../../../../.local/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  /home/carlanthony/.local/lib/python3.10/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: env
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+../../../../.local/lib/python3.10/site-packages/pytest_freezegun.py:17: 46 warnings
+  /home/carlanthony/.local/lib/python3.10/site-packages/pytest_freezegun.py:17: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(pytest.__version__) < LooseVersion('3.6.0'):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/carlanthony/Documents/GitHub/scu-research/scu-explorer/test_results/endpoint_tests.xml -
+=========================== short test summary info ============================
+FAILED tests/contracts/test_endpoints.py::TestEffectiveSCUEndpoint::test_effective_scu_basic_calculation
+FAILED tests/contracts/test_endpoints.py::TestEffectiveSCUEndpoint::test_effective_scu_gpu_scaling
+FAILED tests/contracts/test_endpoints.py::TestWEMCoefficientsEndpoint::test_wem_coefficients_structure
+FAILED tests/contracts/test_endpoints.py::TestWEMCoefficientsEndpoint::test_wem_coefficients_domains
+FAILED tests/contracts/test_endpoints.py::TestSFCurveParamsEndpoint::test_sf_curve_params_structure
+FAILED tests/contracts/test_endpoints.py::TestSFCurveParamsEndpoint::test_sf_curve_params_workload_consistency
+FAILED tests/contracts/test_endpoints.py::TestPriceIndexEndpoint::test_price_index_ci_mode_structure
+FAILED tests/contracts/test_endpoints.py::TestRecommendationEndpoint::test_recommendation_basic_structure
+FAILED tests/contracts/test_endpoints.py::TestMetricsEndpoint::test_metrics_prometheus_format
+FAILED tests/contracts/test_endpoints.py::TestSchemaHashValidation::test_openapi_schema_hash_stability
+FAILED tests/contracts/test_endpoints.py::TestEndpointPerformanceSuite::test_endpoint_performance_targets[/v1/sf_curve_params-GET-None]
+================== 11 failed, 12 passed, 95 warnings in 0.56s ==================

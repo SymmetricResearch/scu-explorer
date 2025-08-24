@@ -1,0 +1,108 @@
+version: '3.8'
+
+services:
+  scu-calculator:
+    build: .
+    container_name: scu-calculator
+    ports:
+      - "8003:8003"
+    environment:
+      - SCU_HOST=0.0.0.0
+      - SCU_PORT=8003
+      - SCU_DEBUG=false
+      - SCU_CACHE_ENABLED=true
+      - SCU_REDIS_HOST=redis-scu
+      - SCU_REDIS_PORT=6379
+      - SCU_REDIS_DB=2
+      - SCU_REDIS_TTL_SECONDS=900
+      - SCU_TARGET_P95_LATENCY_MS=200
+      - SCU_MAX_BATCH_SIZE=100
+    depends_on:
+      redis-scu:
+        condition: service_healthy
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data:ro
+      - scu-logs:/app/logs
+    networks:
+      - scu-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8003/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  redis-scu:
+    image: redis:7.2-alpine
+    container_name: redis-scu
+    ports:
+      - "6380:6379"  # Different port to avoid conflicts
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-scu-data:/data
+    networks:
+      - scu-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Optional: Prometheus metrics endpoint
+  prometheus-scu:
+    image: prom/prometheus:v2.48.0
+    container_name: prometheus-scu
+    ports:
+      - "9091:9090"  # Different port to avoid conflicts
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-scu-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.enable-lifecycle'
+    networks:
+      - scu-network
+    restart: unless-stopped
+    profiles:
+      - monitoring
+
+  # Optional: Grafana dashboard
+  grafana-scu:
+    image: grafana/grafana:10.2.0
+    container_name: grafana-scu
+    ports:
+      - "3001:3000"  # Different port to avoid conflicts
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=scuadmin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-scu-data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    networks:
+      - scu-network
+    restart: unless-stopped
+    profiles:
+      - monitoring
+
+volumes:
+  redis-scu-data:
+    driver: local
+  scu-logs:
+    driver: local
+  prometheus-scu-data:
+    driver: local
+  grafana-scu-data:
+    driver: local
+
+networks:
+  scu-network:
+    driver: bridge
+    name: scu-network

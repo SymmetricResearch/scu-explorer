@@ -1,0 +1,23 @@
+{
+  "curve_data": [
+    { "gpuCount": 1, "scalingFactor": 0.95 },
+    { "gpuCount": 2, "scalingFactor": 1.85 },
+    { "gpuCount": 4, "scalingFactor": 3.42 },
+    { "gpuCount": 8, "scalingFactor": 6.18 },
+    { "gpuCount": 16, "scalingFactor": 10.95 },
+    { "gpuCount": 32, "scalingFactor": 18.67 },
+    { "gpuCount": 64, "scalingFactor": 31.24 }
+  ],
+  "current_config": {
+    "gpu_count": 1,
+    "scaling_factor": 0.95
+  },
+  "metadata": {
+    "workload_type": "training",
+    "provider": "aws",
+    "instance_type": "p4d.24xlarge",
+    "request_id": "sf_curve_test_001"
+  },
+  "timestamp": 1737888000,
+  "api_version": "v0.9"
+}
