@@ -1,3 +1,0 @@
-"""
-SCU Calculator Tests Package
-"""

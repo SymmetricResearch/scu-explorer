@@ -1,1 +1,0 @@
-# API routes for SCU Explorer v1

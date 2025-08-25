@@ -1,9 +1,0 @@
-{
-  "ci_mode": false,
-  "mock_data": true,
-  "debug_mode": true,
-  "enable_metrics": true,
-  "enable_caching": true,
-  "api_timeout": 30,
-  "max_requests_per_minute": 1000
-}

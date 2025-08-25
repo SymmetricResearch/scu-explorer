@@ -1,1 +1,0 @@
-{"ok":true,"service":"scu-api","version":"v0.9.6-t1-demo","commit":"ec910ce1","flags":{"SCU_RANKING_V1":false,"TELEMETRY_ENABLED":false,"AUTO_CALIBRATION":false,"PRICE_INDEX_LIVE":false},"freshness":{"price_index_minutes":5}}
