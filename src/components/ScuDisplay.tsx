@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAppSelector } from '../hooks/redux';
 import { ExplainerTooltip } from './ExplainerTooltip';
+import { fmt } from '../utils/format';
 
 const ScuDisplay: React.FC = () => {
   const loading = useAppSelector(state => state.scu.loading);
@@ -36,7 +37,7 @@ const ScuDisplay: React.FC = () => {
             data-testid="effective-scu"
             data-scu-value={result.effective}
           >
-            {result.effective.toFixed(4)}
+            {fmt(result.effective, 4)}
           </div>
         </div>
         
@@ -50,7 +51,7 @@ const ScuDisplay: React.FC = () => {
             className="metric-value" 
             data-testid="base-scu"
           >
-            {result.base.toFixed(4)}
+            {fmt(result.base, 4)}
           </div>
         </div>
         

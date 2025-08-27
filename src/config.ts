@@ -4,44 +4,42 @@
  * This allows deployment-time configuration without rebuilding
  */
 
+// ensure the runtime config loads AFTER this module if used
 declare global {
-  interface Window {
-    __SCU_CONFIG__?: {
-      API_BASE_URL?: string;
-      [key: string]: any;
-    };
-  }
+  interface Window { __SCU_CONFIG__?: any }
 }
 
-// Runtime config takes precedence over build-time config
-export const API_BASE_URL = 
-  (window as any).__SCU_CONFIG__?.API_BASE_URL ??
-  import.meta.env.VITE_API_BASE_URL ??
-  '';
+const isDev =
+  import.meta.env.MODE === 'development' ||
+  location.port === '3000' ||
+  location.hostname === '127.0.0.1';
 
-// Other configuration options can be added here
+const fromWindow = () => (typeof window !== 'undefined' ? window.__SCU_CONFIG__ ?? {} : {});
+
+// In dev, ALWAYS use the Vite proxy by returning an empty string.
+export const API_BASE_URL: string = isDev
+  ? ''
+  : (fromWindow().API_BASE_URL ?? import.meta.env.VITE_API_BASE_URL ?? '');
+
+// merge defaults + runtime flags safely
+export const FEATURES = {
+  TELEMETRY_ENABLED: true,
+  SCU_RANKING_V1: true,
+  CALIBRATION_MONITOR: true,
+  ERROR_BREADCRUMBS: true,
+  INTENT_CLASSIFIER: true,
+  ...(fromWindow().FEATURES ?? {})
+};
+
+export const VERSION = isDev ? 'development' : (fromWindow().VERSION ?? 'production');
+export const NODE_ENV = import.meta.env.NODE_ENV ?? 'development';
+
 export const CONFIG = {
   API_BASE_URL,
-  VERSION: import.meta.env.VITE_VERSION ?? 'development',
-  NODE_ENV: import.meta.env.NODE_ENV ?? 'development',
-  
-  // Feature flags (can be overridden at runtime)
-  FEATURES: {
-    TELEMETRY_ENABLED: (window as any).__SCU_CONFIG__?.TELEMETRY_ENABLED ?? false,
-    SCU_RANKING_V1: (window as any).__SCU_CONFIG__?.SCU_RANKING_V1 ?? false,
-    PRICE_INDEX_LIVE: (window as any).__SCU_CONFIG__?.PRICE_INDEX_LIVE ?? false,
-    
-    // v1.1 Feature flags
-    SCU_V1_1: (window as any).__SCU_CONFIG__?.SCU_V1_1 ?? false,
-    MIG_PROFILES: (window as any).__SCU_CONFIG__?.MIG_PROFILES ?? false,
-    PRECISION_CONTROLS: (window as any).__SCU_CONFIG__?.PRECISION_CONTROLS ?? false,
-    ARCHITECTURE_TOGGLES: (window as any).__SCU_CONFIG__?.ARCHITECTURE_TOGGLES ?? false,
-    COMPONENT_BREAKDOWN: (window as any).__SCU_CONFIG__?.COMPONENT_BREAKDOWN ?? false,
-  },
+  VERSION,
+  NODE_ENV,
+  FEATURES,
 } as const;
-
-// Export individual values for convenience
-export const { VERSION, NODE_ENV, FEATURES } = CONFIG;
 
 // Debug helper for development
 if (NODE_ENV === 'development') {

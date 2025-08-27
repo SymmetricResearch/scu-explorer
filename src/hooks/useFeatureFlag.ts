@@ -37,11 +37,11 @@ interface FlagSource {
 // Get feature flag with source tracking
 const getFeatureFlagWithSource = (flagName: keyof FeatureFlags): FlagSource => {
   // Check environment variables first (for build-time flags)
-  const envVar = `REACT_APP_${flagName}`;
-  const envFlag = process.env[envVar];
+  const envVar = `VITE_${flagName}`;
+  const envFlag = import.meta.env[envVar];
   if (envFlag !== undefined) {
     const value = envFlag === 'true';
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       console.debug(`Feature flag ${flagName}: ${value} (from environment: ${envVar}=${envFlag})`);
     }
     return { value, source: 'environment', envVar };
@@ -52,7 +52,7 @@ const getFeatureFlagWithSource = (flagName: keyof FeatureFlags): FlagSource => {
     const stored = localStorage.getItem(`feature_flag_${flagName}`);
     if (stored !== null) {
       const value = stored === 'true';
-      if (process.env.NODE_ENV === 'development') {
+      if (import.meta.env.DEV) {
         console.debug(`Feature flag ${flagName}: ${value} (from localStorage override)`);
       }
       return { value, source: 'localStorage' };
@@ -63,7 +63,7 @@ const getFeatureFlagWithSource = (flagName: keyof FeatureFlags): FlagSource => {
   
   // Return default
   const value = DEFAULT_FLAGS[flagName];
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.DEV) {
     console.debug(`Feature flag ${flagName}: ${value} (from default)`);
   }
   return { value, source: 'default' };
@@ -124,7 +124,7 @@ export const useAllFeatureFlags = () => {
 };
 
 // Development helper - expose feature flags to window for debugging
-if (process.env.NODE_ENV === 'development') {
+if (import.meta.env.DEV) {
   (window as any).featureFlags = {
     get: getFeatureFlag,
     getWithSource: getFeatureFlagWithSource,
@@ -139,7 +139,7 @@ if (process.env.NODE_ENV === 'development') {
       Object.keys(DEFAULT_FLAGS).forEach(flagName => {
         const flag = flagName as keyof FeatureFlags;
         const { value, source, envVar } = getFeatureFlagWithSource(flag);
-        const sourceInfo = source === 'environment' ? `${envVar}=${process.env[envVar!]}` : source;
+        const sourceInfo = source === 'environment' ? `${envVar}=${import.meta.env[envVar!]}` : source;
         console.log(`${flag}: ${value} (${sourceInfo})`);
       });
       console.groupEnd();
@@ -152,7 +152,7 @@ if (process.env.NODE_ENV === 'development') {
     const flag = flagName as keyof FeatureFlags;
     const { value, source, envVar } = getFeatureFlagWithSource(flag);
     if (value) {
-      const sourceInfo = source === 'environment' ? `env: ${envVar}=${process.env[envVar!]}` : source;
+      const sourceInfo = source === 'environment' ? `env: ${envVar}=${import.meta.env[envVar!]}` : source;
       console.log(`✅ ${flag} (${sourceInfo})`);
     }
   });

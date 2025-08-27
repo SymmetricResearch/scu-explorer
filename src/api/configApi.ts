@@ -49,7 +49,10 @@ async function apiGet<T>(endpoint: string): Promise<ConfigResponse<T>> {
       throw new ConfigApiError(`API error: ${response.status} ${response.statusText}`);
     }
     
-    const data = await response.json();
+    const json = await response.json();
+    
+    // accept either {data: ...} or the payload itself
+    const data = json?.data ?? json;
     
     // Cache ETag and data
     const newEtag = response.headers.get('ETag');
@@ -69,27 +72,27 @@ async function apiGet<T>(endpoint: string): Promise<ConfigResponse<T>> {
 
 export async function fetchComponents(): Promise<ComponentDef[]> {
   const response = await apiGet<ComponentDef[]>('/components');
-  return response.data;
+  return Array.isArray(response) ? response : (response as any).data ?? [];
 }
 
 export async function fetchGpuTypes(): Promise<any[]> {
   const response = await apiGet<any[]>('/gpu-types');
-  return response.data;
+  return Array.isArray(response) ? response : (response as any).data ?? [];
 }
 
 export async function fetchPrecisions(): Promise<PrecisionOption[]> {
   const response = await apiGet<PrecisionOption[]>('/precisions');
-  return response.data;
+  return Array.isArray(response) ? response : (response as any).data ?? [];
 }
 
 export async function fetchArchitectures(): Promise<ArchitectureOption[]> {
   const response = await apiGet<ArchitectureOption[]>('/architectures');
-  return response.data;
+  return Array.isArray(response) ? response : (response as any).data ?? [];
 }
 
 export async function fetchBrand(): Promise<BrandTokens> {
   const response = await apiGet<BrandTokens>('/brand');
-  return response.data;
+  return response as BrandTokens;
 }
 
 export async function fetchFullConfig(): Promise<SCUDynamicConfig> {
@@ -102,12 +105,17 @@ export async function fetchFullConfig(): Promise<SCUDynamicConfig> {
       apiGet<BrandTokens>('/brand')
     ]);
 
+    // guard: never call .forEach on undefined
+    const safeForEach = <T>(v: unknown, fn: (t: T) => void) => { 
+      Array.isArray(v) && v.forEach(fn as any); 
+    };
+
     // Convert GPU types response to GpuSkuProfiles format
     const gpuTypes: GpuSkuProfiles = {};
-    gpuResp.data.forEach((gpu: any) => {
-      gpuTypes[gpu.sku] = gpu.mig_profiles.map((mig: any) => ({
+    safeForEach(gpuResp, (gpu: any) => {
+      gpuTypes[gpu.sku] = (gpu.mig_profiles || []).map((mig: any) => ({
         key: mig.name,
-        label: `${mig.name} (${mig.description})`,
+        label: `${mig.name} (${mig.description || ''})`,
         compute_fraction: mig.gpu_fraction || 0,
         vram_fraction: mig.gpu_memory_gb ? mig.gpu_memory_gb / (gpu.vram_gb || 80) : 0,
         mem_bw_fraction: mig.gpu_fraction || 0,
@@ -116,14 +124,14 @@ export async function fetchFullConfig(): Promise<SCUDynamicConfig> {
     });
 
     return {
-      components: compResp.data,
+      components: compResp,
       gpuTypes,
-      precisions: precResp.data,
-      architectures: archResp.data,
-      brand: brandResp.data,
+      precisions: precResp,
+      architectures: archResp,
+      brand: brandResp,
       meta: {
         specVersion: 'v1.1',
-        coeffSha256: compResp.sha256
+        coeffSha256: (compResp as any).sha256
       }
     };
   } catch (error) {

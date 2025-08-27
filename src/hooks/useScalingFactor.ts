@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { z } from 'zod';
 import { API_BASE_URL } from '../config';
+import { safeFetch, fallbackData } from '../utils/apiCompat';
 
 // Zod schema for SF curve parameters
 const SFCurveResponseSchema = z.object({
@@ -46,27 +47,28 @@ export const useScalingFactor = (): UseScalingFactorResult => {
     setLoading(true);
     setError(null);
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/v1/sf_curve_params`, {
+    const result = await safeFetch(
+      `${API_BASE_URL}/v1/sf_curve_params`,
+      {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           workload_type: request.workload_type,
           topology: request.topology || 'fat-tree',
           nodes: request.nodes || 1
         })
-      });
+      },
+      fallbackData.sfCurve
+    );
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
+    if (result.error && !result.fallback) {
+      setError(result.error);
+      setLoading(false);
+      return;
+    }
 
-      const data = await response.json();
-      
+    try {
       // Validate response with Zod
-      const validatedData = SFCurveResponseSchema.parse(data);
+      const validatedData = SFCurveResponseSchema.parse(result.data);
       
       setParams({
         k: validatedData.k,
@@ -74,10 +76,13 @@ export const useScalingFactor = (): UseScalingFactorResult => {
         baseline: validatedData.baseline
       });
 
+      if (result.fallback) {
+        setError('Using fallback SF parameters - API unavailable');
+      }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
       setError(errorMessage);
-      console.error('Error fetching SF curve parameters:', err);
+      console.error('Error validating SF curve parameters:', err);
     } finally {
       setLoading(false);
     }

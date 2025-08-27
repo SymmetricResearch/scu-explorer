@@ -3,6 +3,7 @@ import { Provider } from 'react-redux';
 import { LinearProgress } from '@mui/material';
 import { store } from './store';
 import { DomainProvider } from './context/DomainContext';
+import { ExchangeSimProvider } from './contexts/ExchangeSimContext';
 import ResourceSliders from './components/ResourceSliders';
 import ScuDisplay from './components/ScuDisplay';
 import SCUBreakdownDisplay from './components/SCUBreakdownDisplay';
@@ -30,6 +31,7 @@ import './App.css';
 
 // Lazy load v1.1 components
 const SCUExplorerV11 = lazy(() => import('./pages/SCUExplorerV11'));
+const ExchangeSimulator = lazy(() => import('./pages/ExchangeSimulator'));
 
 interface ResourceRequirements {
   vcpu: number;
@@ -54,7 +56,7 @@ interface WorkloadParameters {
   network_bandwidth: number;
 }
 
-type TabType = 'calculator' | 'scaling-factor' | 'comparison' | 'pricing' | 'health' | 'feedback' | 'calibration' | 'provenance' | 'price-index' | 'v11-explorer';
+type TabType = 'calculator' | 'scaling-factor' | 'comparison' | 'pricing' | 'health' | 'feedback' | 'calibration' | 'provenance' | 'price-index' | 'v11-explorer' | 'exchange-sim';
 
 const AppContent: React.FC = () => {
   const [requirements, setRequirements] = useState<ResourceRequirements>({
@@ -192,6 +194,12 @@ const AppContent: React.FC = () => {
             Price Index
           </button>
         )}
+        <button
+          className={`nav-tab ${activeTab === 'exchange-sim' ? 'active' : ''}`}
+          onClick={() => setActiveTab('exchange-sim')}
+        >
+          Exchange Sim 📈
+        </button>
       </nav>
       
       <main className="app-main">
@@ -454,6 +462,14 @@ const AppContent: React.FC = () => {
             </div>
           </div>
         )}
+
+        {activeTab === 'exchange-sim' && (
+          <div className="exchange-sim-view">
+            <Suspense fallback={<LinearProgress />}>
+              <ExchangeSimulator />
+            </Suspense>
+          </div>
+        )}
       </main>
       
       {/* Onboarding Overlay */}
@@ -684,6 +700,11 @@ const AppContent: React.FC = () => {
           flex-direction: column;
           gap: 24px;
         }
+
+        .exchange-sim-view {
+          padding: 20px;
+          background: #f8fafc;
+        }
         
         .loading {
           text-align: center;
@@ -750,7 +771,9 @@ const App: React.FC = () => {
   return (
     <Provider store={store}>
       <DomainProvider>
-        <AppContent />
+        <ExchangeSimProvider>
+          <AppContent />
+        </ExchangeSimProvider>
       </DomainProvider>
     </Provider>
   );

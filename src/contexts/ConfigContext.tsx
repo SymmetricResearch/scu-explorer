@@ -82,15 +82,28 @@ export function ConfigProvider({ children }: ConfigProviderProps) {
         isUsingDefaults: false
       });
     } catch (error) {
-      console.warn('Failed to load dynamic config, falling back to defaults:', error);
+      console.warn('Failed to load dynamic config, implementing graceful fallback:', error);
       
+      // Route-only downshift when v1.1 unavailable
+      // Provide full default configuration to maintain UI functionality
       const defaultConfig = createDefaultConfig();
+      
+      // Enhanced error context for debugging
+      const errorMessage = error instanceof ConfigApiError 
+        ? `API Error: ${error.message}` 
+        : error instanceof Error 
+        ? `Network Error: ${error.message}`
+        : 'Unknown configuration error';
+      
       setState({
         config: defaultConfig,
         isLoading: false,
-        error: error instanceof ConfigApiError ? error.message : 'Unknown error',
+        error: `Using fallback configuration - ${errorMessage}`,
         isUsingDefaults: true
       });
+      
+      // Log fallback activation for monitoring
+      console.info('ConfigContext: Graceful degradation activated - using hardcoded defaults');
     }
   };
 
