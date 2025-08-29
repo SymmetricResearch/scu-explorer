@@ -47,6 +47,10 @@ export default defineConfig({
       '/v1.1': {
         target: 'http://localhost:8005',
         changeOrigin: true,
+      },
+      '/config.js': {
+        target: 'http://localhost:8005',
+        changeOrigin: true,
       }
     }
   },
