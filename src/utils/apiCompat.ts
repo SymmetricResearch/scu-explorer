@@ -1,6 +1,8 @@
 /**
  * API compatibility utilities for graceful degradation
  */
+import { CONFIG } from '../config';
+import { joinUrl } from '../api/joinUrl';
 
 export interface ApiResponse<T = any> {
   data?: T;
@@ -17,7 +19,9 @@ export async function safeFetch<T = any>(
   fallbackData?: T
 ): Promise<ApiResponse<T>> {
   try {
-    const response = await fetch(url, {
+    // FIXED: Use joinUrl to construct full URL
+    const fullUrl = url.startsWith('http') ? url : joinUrl(CONFIG.API_BASE_URL, url);
+    const response = await fetch(fullUrl, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -49,6 +53,30 @@ export async function safeFetch<T = any>(
 }
 
 /**
+ * Centralized GET request
+ */
+export async function apiGet<T = any>(
+  path: string,
+  fallbackData?: T
+): Promise<ApiResponse<T>> {
+  return safeFetch(path, { method: 'GET' }, fallbackData);
+}
+
+/**
+ * Centralized POST request
+ */
+export async function apiPost<T = any>(
+  path: string,
+  body: any,
+  fallbackData?: T
+): Promise<ApiResponse<T>> {
+  return safeFetch(path, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  }, fallbackData);
+}
+
+/**
  * Retry API call with exponential backoff
  */
 export async function retryFetch<T = any>(
@@ -60,7 +88,8 @@ export async function retryFetch<T = any>(
 
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
-      const response = await fetch(url, options);
+      const fullUrl = url.startsWith('http') ? url : joinUrl(CONFIG.API_BASE_URL, url);
+      const response = await fetch(fullUrl, options);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       
       const data = await response.json();

@@ -16,9 +16,9 @@ const isDev =
 
 const fromWindow = () => (typeof window !== 'undefined' ? window.__SCU_CONFIG__ ?? {} : {});
 
-// In dev, ALWAYS use the Vite proxy by returning an empty string.
+// FIXED: Proper fallback chain for dev mode
 export const API_BASE_URL: string = isDev
-  ? ''
+  ? (fromWindow().API_BASE_URL ?? import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8005' ?? '')
   : (fromWindow().API_BASE_URL ?? import.meta.env.VITE_API_BASE_URL ?? '');
 
 // merge defaults + runtime flags safely
